@@ -1,0 +1,93 @@
+# docker/docker-compose.yml
+# job_agent — cuatro servicios: api, chroma, ollama, ollama-setup
+
+services:
+
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: job-agent-api
+    ports:
+      - "8080:8080"
+    volumes:
+      - ../app:/app/app
+      - ../data:/app/data
+      - ../scripts:/app/scripts
+      - ../connectors:/app/connectors
+      - ../tests:/app/tests
+      - ../conftest.py:/app/conftest.py
+      - ../pytest.ini:/app/pytest.ini
+      - ../requirements-dev.txt:/app/requirements-dev.txt 
+    env_file:
+      - ../.env
+    depends_on:
+      - chroma
+      - ollama
+      - ollama-setup
+    restart: on-failure
+    networks:
+      - job-agent-net
+
+  chroma:
+    image: chromadb/chroma:0.6.3
+    container_name: job-agent-chroma
+    volumes:
+      - chroma_data:/chroma/chroma
+    environment:
+      - CHROMA_SERVER_AUTH_CREDENTIALS_PROVIDER=none
+      - ANONYMIZED_TELEMETRY=false
+    restart: unless-stopped
+    networks:
+      - job-agent-net
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: job-agent-ollama
+    volumes:
+      - ollama_models:/root/.ollama
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+    networks:
+      - job-agent-net
+
+  ollama-setup:
+    image: ollama/ollama:latest
+    container_name: job-agent-ollama-setup
+    volumes:
+      - ollama_models:/root/.ollama
+    environment:
+      - OLLAMA_HOST=http://job-agent-ollama:11434
+      - PULL_LLM=${PULL_LLM:-true}
+    entrypoint: >
+      sh -c "
+        echo '[setup] Esperando Ollama...' &&
+        sleep 8 &&
+        ollama pull nomic-embed-text &&
+        echo '[setup] nomic-embed-text listo.' &&
+        if [ \"$$PULL_LLM\" = 'true' ]; then
+          echo '[setup] Descargando llama3.1:8b...' &&
+          ollama pull llama3.1:8b &&
+          echo '[setup] llama3.1:8b listo.';
+        fi &&
+        echo '[setup] Setup completado.'
+      "
+    depends_on:
+      - ollama
+    restart: "no"
+    networks:
+      - job-agent-net
+
+volumes:
+  chroma_data:
+  ollama_models:
+
+networks:
+  job-agent-net:
+    driver: bridge
