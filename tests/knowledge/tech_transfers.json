@@ -1,0 +1,594 @@
+{
+  "_meta": {
+    "descripcion": "Base de conocimiento de transferibilidad de skills técnicos para el LLM-as-a-judge.",
+    "proposito": "Darle al juez contexto de dominio que un modelo 8B no tiene por defecto.",
+    "uso": "Se carga en los tests GEval y se agrega al criterio de evaluación.",
+    "version": "1.0 — Mayo 2026",
+    "criterio_transferencia": {
+      "cubre_directamente": "El skill es equivalente o superset — no es un gap real",
+      "cubre_parcialmente": "El skill tiene overlap significativo — gap menor, learnable en semanas",
+      "base_para_aprender": "El skill da los fundamentos — gap real pero learnable en 1-3 meses",
+      "gap_real": "No hay overlap — requiere aprendizaje desde cero"
+    }
+  },
+
+  "cloud_e_infraestructura": {
+    "Docker": {
+      "cubre_directamente": ["containerización en general", "despliegue de aplicaciones en contenedores"],
+      "cubre_parcialmente": ["AWS ECS", "AWS EKS conceptual", "Kubernetes conceptual", "Google Cloud Run", "Azure Container Instances"],
+      "base_para_aprender": ["AWS EC2 (instancias)", "AWS Fargate", "Google Compute Engine", "Azure VMs"],
+      "gap_real": ["AWS Lambda (serverless — paradigma diferente)", "AWS CDK", "AWS SAM", "Terraform"]
+    },
+    "Docker Compose": {
+      "cubre_directamente": ["orquestación multi-contenedor local"],
+      "cubre_parcialmente": ["AWS ECS Task Definitions", "Kubernetes basic deployments"],
+      "base_para_aprender": ["Kubernetes avanzado", "AWS EKS"],
+      "gap_real": ["Helm charts", "ArgoCD", "AWS CDK stacks"]
+    },
+    "Nginx": {
+      "cubre_directamente": ["reverse proxy", "SSL termination", "load balancing básico"],
+      "cubre_parcialmente": ["AWS API Gateway (conceptual)", "AWS CloudFront (conceptual)", "Traefik"],
+      "base_para_aprender": ["AWS Application Load Balancer", "AWS CloudFront configuración"],
+      "gap_real": ["AWS Route53", "AWS Certificate Manager", "Istio"]
+    },
+    "VPS deployment (Donweb, DigitalOcean, etc.)": {
+      "cubre_directamente": ["gestión de servidores Linux", "configuración de entornos productivos"],
+      "cubre_parcialmente": ["AWS EC2 gestión básica", "Google Compute Engine", "Azure VMs"],
+      "base_para_aprender": ["AWS VPC", "AWS Security Groups", "AWS IAM básico"],
+      "gap_real": ["AWS Lambda", "AWS Step Functions", "AWS CDK/CloudFormation", "multi-account AWS"]
+    },
+    "Linux/Ubuntu administración": {
+      "cubre_directamente": ["administración de servidores en cloud"],
+      "cubre_parcialmente": ["AWS EC2", "cualquier VM en cloud"],
+      "base_para_aprender": ["AWS Systems Manager", "AWS CloudWatch"],
+      "gap_real": ["AWS-specific services (Lambda, DynamoDB, etc.)"]
+    },
+    "CI/CD básico (GitHub Actions)": {
+      "cubre_directamente": ["pipelines de CI/CD básicos"],
+      "cubre_parcialmente": ["AWS CodePipeline conceptual", "GitLab CI", "CircleCI"],
+      "base_para_aprender": ["AWS CodeBuild", "AWS CodeDeploy"],
+      "gap_real": ["AWS CodePipeline completo", "Jenkins avanzado", "ArgoCD"]
+    },
+    "Git": {
+      "cubre_directamente": ["control de versiones", "branching strategies"],
+      "cubre_parcialmente": ["GitHub Actions básico", "GitLab CI conceptual"],
+      "base_para_aprender": [],
+      "gap_real": []
+    }
+  },
+
+  "aws_services": {
+    "AWS Lambda": {
+      "prerequisitos_para_aprender": ["Python/Node.js", "REST APIs", "conceptos cloud básicos"],
+      "tiempo_aprendizaje_estimado": "2-4 semanas con experiencia en Python",
+      "transferencias_desde": {
+        "FastAPI + Docker": "base_para_aprender",
+        "Flask": "base_para_aprender",
+        "funciones serverless de otros proveedores": "cubre_parcialmente"
+      }
+    },
+    "AWS EC2": {
+      "prerequisitos_para_aprender": ["Linux", "networking básico"],
+      "tiempo_aprendizaje_estimado": "1-2 semanas con experiencia en VPS/Linux",
+      "transferencias_desde": {
+        "VPS deployment": "cubre_parcialmente",
+        "Docker en servidor": "cubre_parcialmente",
+        "Linux administración": "cubre_parcialmente"
+      }
+    },
+    "AWS S3": {
+      "prerequisitos_para_aprender": ["conceptos de storage", "HTTP/REST"],
+      "tiempo_aprendizaje_estimado": "días con experiencia en REST APIs",
+      "transferencias_desde": {
+        "cualquier API REST": "base_para_aprender",
+        "manejo de archivos en Python": "base_para_aprender"
+      }
+    },
+    "AWS DynamoDB": {
+      "prerequisitos_para_aprender": ["NoSQL conceptos", "modelado de datos"],
+      "tiempo_aprendizaje_estimado": "2-4 semanas",
+      "transferencias_desde": {
+        "Redis": "base_para_aprender",
+        "MongoDB": "cubre_parcialmente",
+        "ChromaDB": "base_para_aprender",
+        "SQL": "base_para_aprender — paradigma diferente",
+        "Firebase Firestore": "cubre_parcialmente"
+      }
+    },
+    "AWS RDS / Aurora": {
+      "prerequisitos_para_aprender": ["SQL", "bases de datos relacionales"],
+      "tiempo_aprendizaje_estimado": "1-2 semanas con SQL sólido",
+      "transferencias_desde": {
+        "PostgreSQL": "cubre_parcialmente",
+        "MySQL": "cubre_parcialmente",
+        "SQL general": "base_para_aprender"
+      }
+    },
+    "AWS OpenSearch": {
+      "prerequisitos_para_aprender": ["búsqueda full-text", "indexación", "JSON"],
+      "tiempo_aprendizaje_estimado": "2-4 semanas",
+      "transferencias_desde": {
+        "ChromaDB (búsqueda vectorial)": "cubre_parcialmente",
+        "Elasticsearch": "cubre_directamente",
+        "búsqueda vectorial en general": "cubre_parcialmente"
+      }
+    },
+    "AWS API Gateway": {
+      "prerequisitos_para_aprender": ["REST APIs", "HTTP"],
+      "tiempo_aprendizaje_estimado": "1-2 semanas",
+      "transferencias_desde": {
+        "FastAPI": "base_para_aprender",
+        "Nginx como reverse proxy": "base_para_aprender",
+        "Flask": "base_para_aprender"
+      }
+    },
+    "AWS Cognito": {
+      "prerequisitos_para_aprender": ["autenticación/autorización", "OAuth2/JWT"],
+      "tiempo_aprendizaje_estimado": "1-2 semanas",
+      "transferencias_desde": {
+        "JWT en Python": "base_para_aprender",
+        "Auth0": "cubre_parcialmente",
+        "OAuth2 implementación propia": "base_para_aprender"
+      }
+    },
+    "AWS CloudFront": {
+      "prerequisitos_para_aprender": ["CDN conceptos", "HTTP caching"],
+      "tiempo_aprendizaje_estimado": "1 semana",
+      "transferencias_desde": {
+        "Nginx cache": "base_para_aprender",
+        "conceptos HTTP": "base_para_aprender"
+      }
+    },
+    "AWS CloudWatch": {
+      "prerequisitos_para_aprender": ["logging", "métricas", "alertas"],
+      "tiempo_aprendizaje_estimado": "1-2 semanas",
+      "transferencias_desde": {
+        "logging en Python (structlog, loguru)": "base_para_aprender",
+        "Prometheus/Grafana": "cubre_parcialmente",
+        "Datadog": "cubre_parcialmente"
+      }
+    },
+    "AWS Step Functions": {
+      "prerequisitos_para_aprender": ["workflow orchestration", "state machines"],
+      "tiempo_aprendizaje_estimado": "2-4 semanas",
+      "transferencias_desde": {
+        "LangGraph (state machines)": "cubre_parcialmente",
+        "Celery": "base_para_aprender",
+        "Airflow": "base_para_aprender"
+      }
+    },
+    "AWS SNS/SQS": {
+      "prerequisitos_para_aprender": ["messaging patterns", "event-driven architecture"],
+      "tiempo_aprendizaje_estimado": "1-2 semanas",
+      "transferencias_desde": {
+        "Redis Pub/Sub": "base_para_aprender",
+        "RabbitMQ": "cubre_parcialmente",
+        "Kafka": "cubre_parcialmente",
+        "webhooks": "base_para_aprender"
+      }
+    },
+    "AWS CDK / CloudFormation / SAM": {
+      "prerequisitos_para_aprender": ["IaC conceptos", "Python/TypeScript"],
+      "tiempo_aprendizaje_estimado": "3-6 semanas",
+      "transferencias_desde": {
+        "Docker Compose": "base_para_aprender — paradigma diferente",
+        "Terraform": "cubre_parcialmente",
+        "Pulumi": "cubre_parcialmente"
+      }
+    },
+    "AWS IAM": {
+      "prerequisitos_para_aprender": ["seguridad, roles, permisos"],
+      "tiempo_aprendizaje_estimado": "2-3 semanas",
+      "transferencias_desde": {
+        "RBAC en aplicaciones": "base_para_aprender",
+        "OAuth2/JWT scopes": "base_para_aprender"
+      }
+    },
+    "AWS Route53": {
+      "prerequisitos_para_aprender": ["DNS", "networking básico"],
+      "tiempo_aprendizaje_estimado": "días",
+      "transferencias_desde": {
+        "configuración de dominios/DNS en VPS": "cubre_directamente",
+        "Cloudflare DNS": "cubre_directamente"
+      }
+    },
+    "AWS EventBridge": {
+      "prerequisitos_para_aprender": ["event-driven patterns", "cron jobs"],
+      "tiempo_aprendizaje_estimado": "1-2 semanas",
+      "transferencias_desde": {
+        "cron jobs en Linux": "base_para_aprender",
+        "APScheduler en Python": "base_para_aprender",
+        "Celery Beat": "base_para_aprender"
+      }
+    },
+    "AWS Athena": {
+      "prerequisitos_para_aprender": ["SQL", "data lakes", "S3"],
+      "tiempo_aprendizaje_estimado": "1-2 semanas con SQL sólido",
+      "transferencias_desde": {
+        "SQL general": "base_para_aprender",
+        "pandas (data analysis)": "base_para_aprender"
+      }
+    }
+  },
+
+  "bases_de_datos": {
+    "Redis": {
+      "cubre_directamente": ["caching", "session management", "pub/sub básico", "rate limiting"],
+      "cubre_parcialmente": ["message queues simples", "leaderboards", "DynamoDB single-table access patterns simples"],
+      "base_para_aprender": ["AWS ElastiCache", "Memcached", "DynamoDB TTL patterns"],
+      "gap_real": ["bases de datos relacionales", "ACID transactions complejas"]
+    },
+    "PostgreSQL / SQL sólido": {
+      "cubre_directamente": ["bases de datos relacionales en general", "AWS RDS PostgreSQL"],
+      "cubre_parcialmente": ["AWS Aurora PostgreSQL", "MySQL", "SQLite"],
+      "base_para_aprender": ["AWS RDS MySQL", "AWS Aurora MySQL", "AWS Athena (SQL-like)"],
+      "gap_real": ["DynamoDB (NoSQL — paradigma diferente)", "MongoDB", "Cassandra"]
+    },
+    "ChromaDB": {
+      "cubre_directamente": ["vector databases", "búsqueda semántica", "embeddings storage"],
+      "cubre_parcialmente": ["AWS OpenSearch vectorial", "Pinecone", "Weaviate", "Qdrant", "Milvus"],
+      "base_para_aprender": ["pgvector", "Redis Search vectorial"],
+      "gap_real": ["DynamoDB", "bases de datos relacionales"]
+    },
+    "MongoDB": {
+      "cubre_directamente": ["NoSQL document databases"],
+      "cubre_parcialmente": ["DynamoDB (document mode)", "Firebase Firestore", "CouchDB"],
+      "base_para_aprender": ["AWS DynamoDB", "AWS DocumentDB"],
+      "gap_real": ["SQL relacional", "columnar databases"]
+    },
+    "SQLite": {
+      "cubre_directamente": ["SQL sintaxis básica"],
+      "cubre_parcialmente": ["PostgreSQL básico", "MySQL básico"],
+      "base_para_aprender": ["PostgreSQL avanzado", "AWS RDS"],
+      "gap_real": ["DynamoDB", "NoSQL en general"]
+    }
+  },
+
+  "backend_y_apis": {
+    "FastAPI": {
+      "cubre_directamente": ["REST APIs en Python", "async Python", "OpenAPI/Swagger", "Pydantic"],
+      "cubre_parcialmente": ["Flask", "Django REST Framework", "AWS Lambda handlers"],
+      "base_para_aprender": ["GraphQL en Python (Strawberry/Ariadne)", "WebSockets avanzados"],
+      "gap_real": ["Go APIs", "Rust APIs", "Java Spring Boot"]
+    },
+    "Flask": {
+      "cubre_directamente": ["REST APIs en Python", "routing", "middleware"],
+      "cubre_parcialmente": ["FastAPI básico", "Django básico"],
+      "base_para_aprender": ["FastAPI async", "WebSockets", "GraphQL"],
+      "gap_real": ["frameworks de otros lenguajes"]
+    },
+    "Node.js / Express": {
+      "cubre_directamente": ["JavaScript server-side", "REST APIs en JS", "async/await JS"],
+      "cubre_parcialmente": ["NestJS básico", "AWS Lambda con Node.js"],
+      "base_para_aprender": ["NestJS completo", "GraphQL con Apollo"],
+      "gap_real": ["Python backends", "Go", "Rust"]
+    },
+    "GraphQL": {
+      "prerequisitos_para_aprender": ["REST APIs", "JSON", "cualquier lenguaje backend"],
+      "tiempo_aprendizaje_estimado": "2-4 semanas con REST sólido",
+      "transferencias_desde": {
+        "REST APIs (FastAPI/Flask/Express)": "base_para_aprender",
+        "Apollo Client (frontend)": "base_para_aprender"
+      }
+    },
+    "WebSocket": {
+      "prerequisitos_para_aprender": ["HTTP", "async programming"],
+      "tiempo_aprendizaje_estimado": "1-2 semanas",
+      "transferencias_desde": {
+        "FastAPI (tiene soporte WebSocket nativo)": "cubre_parcialmente",
+        "async Python": "base_para_aprender",
+        "Socket.io": "cubre_directamente"
+      }
+    },
+    "Twilio API": {
+      "cubre_directamente": ["integración de APIs de comunicación", "webhooks"],
+      "cubre_parcialmente": ["WhatsApp Business API", "SendGrid", "otras APIs de mensajería"],
+      "base_para_aprender": ["AWS SES", "AWS SNS para SMS"],
+      "gap_real": []
+    },
+    "Google Calendar API": {
+      "cubre_directamente": ["integración de Google APIs", "OAuth2 Service Account"],
+      "cubre_parcialmente": ["Microsoft Graph API", "otras Google APIs"],
+      "base_para_aprender": ["AWS EventBridge (scheduling)"],
+      "gap_real": []
+    }
+  },
+
+  "frontend": {
+    "Angular": {
+      "cubre_directamente": ["SPA frameworks", "TypeScript", "componentes", "routing", "RxJS", "servicios"],
+      "cubre_parcialmente": ["React (conceptos similares)", "Vue.js", "PrimeNG (librería de Angular)", "Angular Material"],
+      "base_para_aprender": ["Next.js", "Nuxt.js"],
+      "gap_real": ["React Native (mobile — diferente)", "Flutter", "Swift/Kotlin nativo"]
+    },
+    "PrimeNG": {
+      "prerequisitos_para_aprender": ["Angular"],
+      "tiempo_aprendizaje_estimado": "días con Angular sólido",
+      "transferencias_desde": {
+        "Angular": "cubre_directamente — PrimeNG ES una librería de Angular",
+        "Angular Material": "cubre_directamente",
+        "cualquier UI component library": "cubre_directamente"
+      }
+    },
+    "React": {
+      "cubre_directamente": ["SPA frameworks", "JSX", "hooks", "estado en frontend"],
+      "cubre_parcialmente": ["Angular (conceptos similares)", "Vue.js", "Preact"],
+      "base_para_aprender": ["Next.js", "React Native"],
+      "gap_real": ["Angular (frameworks distintos aunque similares)", "Svelte"]
+    },
+    "React Native": {
+      "cubre_directamente": ["mobile apps con JS/TS", "componentes móviles"],
+      "cubre_parcialmente": ["Expo", "Ionic con React"],
+      "base_para_aprender": ["Flutter (diferente lenguaje)", "Capacitor"],
+      "gap_real": ["Swift nativo", "Kotlin nativo"]
+    },
+    "TypeScript": {
+      "cubre_directamente": ["JavaScript tipado", "interfaces", "tipos", "generics básicos"],
+      "cubre_parcialmente": ["Flow", "JavaScript estricto con JSDoc"],
+      "base_para_aprender": ["TypeScript avanzado (decorators, conditional types)"],
+      "gap_real": []
+    },
+    "Redux": {
+      "cubre_directamente": ["state management en React", "Flux pattern"],
+      "cubre_parcialmente": ["Zustand", "MobX", "Vuex/Pinia (conceptos similares)", "NgRx (Angular)"],
+      "base_para_aprender": ["Redux Toolkit", "Redux Saga"],
+      "gap_real": []
+    },
+    "Sass/SCSS": {
+      "cubre_directamente": ["CSS avanzado", "variables CSS", "anidamiento", "mixins"],
+      "cubre_parcialmente": ["Less", "PostCSS", "Tailwind CSS (diferente paradigma)"],
+      "base_para_aprender": ["CSS-in-JS", "styled-components"],
+      "gap_real": []
+    },
+    "Storybook": {
+      "cubre_directamente": ["documentación de componentes", "design systems", "component-driven development"],
+      "cubre_parcialmente": ["Chromatic", "Histoire (Vue)"],
+      "base_para_aprender": [],
+      "gap_real": []
+    },
+    "Figma": {
+      "cubre_directamente": ["diseño UI/UX", "prototipado", "design systems", "handoff a desarrollo"],
+      "cubre_parcialmente": ["Sketch", "Adobe XD", "InVision"],
+      "base_para_aprender": [],
+      "gap_real": []
+    }
+  },
+
+  "ml_e_ia": {
+    "LangChain": {
+      "cubre_directamente": ["RAG pipelines", "LLM orchestration", "prompt engineering en código", "vectorstores en Python"],
+      "cubre_parcialmente": ["LlamaIndex", "Haystack", "LangGraph (complementario)"],
+      "base_para_aprender": ["AutoGen", "CrewAI"],
+      "gap_real": []
+    },
+    "LangGraph": {
+      "cubre_directamente": ["state machine agents", "multi-step LLM workflows", "agent orchestration"],
+      "cubre_parcialmente": ["LangChain AgentExecutor", "AutoGen", "CrewAI", "AWS Step Functions (state machines)"],
+      "base_para_aprender": [],
+      "gap_real": []
+    },
+    "RAG (Retrieval Augmented Generation)": {
+      "cubre_directamente": ["búsqueda semántica en producción", "embeddings + LLM", "knowledge bases con IA"],
+      "cubre_parcialmente": ["AWS Bedrock Knowledge Bases", "Azure AI Search", "Vertex AI Search"],
+      "base_para_aprender": ["Knowledge Graphs (extensión de RAG)"],
+      "gap_real": []
+    },
+    "HuggingFace Inference API": {
+      "cubre_directamente": ["consumo de LLMs via API", "modelos open source en producción"],
+      "cubre_parcialmente": ["OpenAI API", "Anthropic API", "AWS Bedrock API", "Vertex AI API"],
+      "base_para_aprender": ["fine-tuning en HF", "HF Spaces deployment"],
+      "gap_real": ["correr modelos en EC2 (requiere AWS específico)"]
+    },
+    "Ollama": {
+      "cubre_directamente": ["LLMs locales", "inferencia local de modelos open source"],
+      "cubre_parcialmente": ["vLLM", "llama.cpp", "LM Studio"],
+      "base_para_aprender": ["AWS EC2 con modelos (Llama, Gemma)", "SageMaker endpoints"],
+      "gap_real": ["AWS Bedrock (managed service diferente)"]
+    },
+    "PyTorch": {
+      "cubre_directamente": ["deep learning en Python", "redes neuronales", "tensors", "autograd"],
+      "cubre_parcialmente": ["TensorFlow/Keras (diferente API, mismos conceptos)", "JAX"],
+      "base_para_aprender": ["PyTorch Lightning", "Hugging Face Transformers (built on PyTorch)"],
+      "gap_real": []
+    },
+    "spaCy": {
+      "cubre_directamente": ["NLP en Python", "tokenización", "NER", "text classification", "pipelines NLP"],
+      "cubre_parcialmente": ["NLTK", "Transformers para NLP tasks", "Stanford NLP"],
+      "base_para_aprender": ["Hugging Face Transformers fine-tuning", "Rasa NLU"],
+      "gap_real": []
+    },
+    "Transformers (HuggingFace)": {
+      "cubre_directamente": ["BERT", "DistilBERT", "RoBERTa", "GPT models en Python", "fine-tuning"],
+      "cubre_parcialmente": ["OpenAI Embeddings API (embeddings)", "Sentence Transformers"],
+      "base_para_aprender": ["LoRA/QLoRA fine-tuning", "RLHF"],
+      "gap_real": []
+    },
+    "SHAP / LIME (interpretabilidad)": {
+      "cubre_directamente": ["XAI", "model explainability", "feature importance"],
+      "cubre_parcialmente": ["Captum (PyTorch interpretability)", "ELI5"],
+      "base_para_aprender": [],
+      "gap_real": []
+    },
+    "Embeddings y búsqueda vectorial": {
+      "cubre_directamente": ["vector databases", "semantic search", "similarity search", "RAG retrieval"],
+      "cubre_parcialmente": ["AWS OpenSearch k-NN", "Azure Cognitive Search vectorial", "Pinecone", "Weaviate"],
+      "base_para_aprender": ["Knowledge Graphs", "hybrid search (BM25 + vectorial)"],
+      "gap_real": []
+    },
+    "Prompt Engineering": {
+      "cubre_directamente": ["diseño de prompts para LLMs", "few-shot learning", "chain-of-thought"],
+      "cubre_parcialmente": ["DSPy (programmatic prompting)", "LMQL"],
+      "base_para_aprender": ["AWS Bedrock prompt management", "Vertex AI prompt design"],
+      "gap_real": []
+    },
+    "OCR (reconocimiento óptico)": {
+      "cubre_directamente": ["extracción de texto de imágenes", "document processing"],
+      "cubre_parcialmente": ["AWS Textract", "Google Document AI", "Azure Form Recognizer"],
+      "base_para_aprender": [],
+      "gap_real": []
+    },
+    "Streamlit": {
+      "cubre_directamente": ["dashboards ML en Python", "prototipado rápido de interfaces IA"],
+      "cubre_parcialmente": ["Gradio", "Panel", "Dash (Plotly)"],
+      "base_para_aprender": ["Flask/FastAPI con templates (para producción)"],
+      "gap_real": []
+    },
+    "XGBoost": {
+      "cubre_directamente": ["gradient boosting", "ML clásico en Python", "tabular data"],
+      "cubre_parcialmente": ["LightGBM", "CatBoost", "scikit-learn ensemble methods"],
+      "base_para_aprender": ["AWS SageMaker XGBoost built-in"],
+      "gap_real": []
+    },
+    "Reranking": {
+      "cubre_directamente": ["mejora de retrieval en RAG", "cross-encoders", "relevance ranking"],
+      "cubre_parcialmente": ["Cohere Rerank API", "ColBERT"],
+      "base_para_aprender": [],
+      "gap_real": []
+    }
+  },
+
+  "lenguajes_de_programacion": {
+    "Python": {
+      "cubre_directamente": ["scripting", "backend", "data science", "ML", "automatización"],
+      "cubre_parcialmente": ["Ruby (scripting similar)", "Go (backend — diferente paradigma)"],
+      "base_para_aprender": [],
+      "gap_real": ["JavaScript/TypeScript", "Java", "C++", "Rust", "Go"]
+    },
+    "JavaScript": {
+      "cubre_directamente": ["frontend web", "Node.js backend", "TypeScript base"],
+      "cubre_parcialmente": ["TypeScript (superset)", "CoffeeScript"],
+      "base_para_aprender": ["Node.js avanzado", "Deno", "Bun"],
+      "gap_real": ["Python", "Java", "Go"]
+    },
+    "TypeScript": {
+      "cubre_directamente": ["JavaScript + tipos", "Angular", "React + TS", "Node.js + TS"],
+      "cubre_parcialmente": ["Flow", "JavaScript estricto"],
+      "base_para_aprender": [],
+      "gap_real": []
+    },
+    "SQL": {
+      "cubre_directamente": ["consultas relacionales", "PostgreSQL", "MySQL", "SQLite"],
+      "cubre_parcialmente": ["AWS Athena (SQL-like)", "BigQuery SQL", "Spark SQL"],
+      "base_para_aprender": ["stored procedures avanzados", "query optimization"],
+      "gap_real": ["NoSQL (paradigma diferente)", "DynamoDB"]
+    },
+    "PHP": {
+      "cubre_directamente": ["backend web en PHP", "WordPress", "Laravel básico"],
+      "cubre_parcialmente": ["server-side rendering conceptos"],
+      "base_para_aprender": ["Laravel avanzado", "Symfony"],
+      "gap_real": ["Python", "JavaScript/Node.js", "Ruby on Rails"]
+    }
+  },
+
+  "devops_y_herramientas": {
+    "Git / GitHub": {
+      "cubre_directamente": ["control de versiones", "branching", "pull requests", "code review"],
+      "cubre_parcialmente": ["GitLab", "Bitbucket", "Azure DevOps (repo)"],
+      "base_para_aprender": ["GitHub Actions CI/CD", "GitLab CI"],
+      "gap_real": []
+    },
+    "GitHub Actions": {
+      "cubre_directamente": ["CI/CD básico", "pipelines automáticos", "workflows"],
+      "cubre_parcialmente": ["GitLab CI", "CircleCI", "Travis CI"],
+      "base_para_aprender": ["AWS CodePipeline", "Jenkins"],
+      "gap_real": []
+    },
+    "Nginx como reverse proxy + SSL": {
+      "cubre_directamente": ["reverse proxy", "SSL/TLS", "HTTP routing"],
+      "cubre_parcialmente": ["Traefik", "Caddy", "AWS Application Load Balancer conceptual"],
+      "base_para_aprender": ["AWS CloudFront", "AWS API Gateway"],
+      "gap_real": ["AWS Route53", "AWS Certificate Manager (servicio específico)"]
+    },
+    "Let's Encrypt / SSL": {
+      "cubre_directamente": ["certificados SSL", "HTTPS", "TLS"],
+      "cubre_parcialmente": ["AWS Certificate Manager (concepto similar, diferente gestión)"],
+      "base_para_aprender": ["AWS Certificate Manager"],
+      "gap_real": []
+    }
+  },
+
+  "patrones_y_arquitectura": {
+    "REST APIs (diseño)": {
+      "cubre_directamente": ["diseño de APIs", "HTTP methods", "status codes", "versionado"],
+      "cubre_parcialmente": ["GraphQL (alternativa a REST)", "gRPC (diferente protocolo)"],
+      "base_para_aprender": ["API Gateway patterns", "OpenAPI spec"],
+      "gap_real": ["WebSockets (diferente paradigma)", "event-driven architecture"]
+    },
+    "Microservices (experiencia práctica)": {
+      "cubre_directamente": ["arquitectura distribuida", "servicios independientes", "Docker multi-container"],
+      "cubre_parcialmente": ["AWS ECS multi-service", "Kubernetes services", "serverless architecture conceptual"],
+      "base_para_aprender": ["service mesh (Istio)", "AWS App Mesh"],
+      "gap_real": []
+    },
+    "Multi-tenant architecture": {
+      "cubre_directamente": ["aislamiento de datos por cliente", "configuración por tenant"],
+      "cubre_parcialmente": ["SaaS architecture patterns", "AWS Organizations multi-account"],
+      "base_para_aprender": [],
+      "gap_real": []
+    },
+    "Circuit Breaker / Retry patterns": {
+      "cubre_directamente": ["resiliencia en servicios distribuidos", "fault tolerance"],
+      "cubre_parcialmente": ["AWS SDK retry policies", "resilience4j"],
+      "base_para_aprender": [],
+      "gap_real": []
+    },
+    "Design Patterns (GoF)": {
+      "cubre_directamente": ["patrones de diseño de software en general"],
+      "cubre_parcialmente": ["SOLID principles", "Clean Architecture"],
+      "base_para_aprender": [],
+      "gap_real": []
+    },
+    "System Design": {
+      "cubre_directamente": ["diseño de sistemas escalables", "trade-offs técnicos"],
+      "cubre_parcialmente": ["AWS Well-Architected Framework (conceptos)"],
+      "base_para_aprender": ["AWS Well-Architected Framework (implementación)"],
+      "gap_real": []
+    }
+  },
+
+  "reglas_de_evaluacion": {
+    "descripcion": "Reglas para el LLM-as-a-judge al evaluar gaps y matches",
+    "reglas": [
+      {
+        "id": "R1",
+        "regla": "Si el candidato tiene skill A y A 'cubre_directamente' skill B, entonces B NO es un gap real"
+      },
+      {
+        "id": "R2",
+        "regla": "Si el candidato tiene skill A y A 'cubre_parcialmente' skill B, entonces B es un gap MENOR — penaliza el score en máximo 5 puntos"
+      },
+      {
+        "id": "R3",
+        "regla": "Si el candidato tiene skill A y A 'base_para_aprender' skill B, entonces B es un gap REAL pero learnable — penaliza el score en 8-12 puntos"
+      },
+      {
+        "id": "R4",
+        "regla": "Si el candidato NO tiene ningún skill relacionado con skill B, entonces B es un gap DURO — penaliza el score en 15+ puntos"
+      },
+      {
+        "id": "R5",
+        "regla": "Stack DESEABLE faltante: 0 puntos de penalización, 0 puntos de bonus"
+      },
+      {
+        "id": "R6",
+        "regla": "PrimeNG requerido + Angular presente = NO es un gap. PrimeNG es una librería de Angular, no una skill separada"
+      },
+      {
+        "id": "R7",
+        "regla": "AWS Route53 + experiencia en DNS/dominios = gap MENOR, no gap duro"
+      },
+      {
+        "id": "R8",
+        "regla": "AWS Lambda sin ninguna experiencia cloud = gap REAL. AWS Lambda con Docker/FastAPI = gap MENOR a MODERADO (learnable en semanas)"
+      },
+      {
+        "id": "R9",
+        "regla": "Experiencia con LangGraph cuenta como experiencia con AWS Step Functions conceptualmente (ambos son state machines)"
+      },
+      {
+        "id": "R10",
+        "regla": "Proyectos en producción (reales, con usuarios) pesan más que años de experiencia en el CV al calcular el score"
+      }
+    ]
+  }
+}
