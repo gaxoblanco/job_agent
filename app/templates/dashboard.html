@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Job Match Agent — Gastón Blanco</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg-base:       #0A0A0F;
+  --bg-surface:    #0F0F1A;
+  --bg-card:       #13131F;
+  --accent-green:  #6EE7B7;
+  --accent-violet: #818CF8;
+  --accent-yellow: #FCD34D;
+  --accent-red:    #F87171;
+  --text-primary:  #F1F5F9;
+  --text-muted:    #B0BEC5;
+  --text-subtle:   #64748B;
+  --border:        #1E293B;
+  --font-sans:     'DM Sans', system-ui, sans-serif;
+  --font-mono:     'DM Mono', monospace;
+  --radius:        10px;
+  --radius-sm:     5px;
+  --radius-pill:   100px;
+  --transition:    0.22s ease;
+}
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+a { text-decoration: none; color: inherit; }
+button { border: none; background: none; font: inherit; color: inherit; cursor: pointer; }
+
+/* NAV */
+.nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  height: 56px; display: flex; align-items: center;
+  background: rgba(10,10,15,0.88);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+.nav__inner {
+  display: flex; align-items: center; justify-content: space-between;
+  width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 1.5rem;
+}
+.nav__logo { font-family: var(--font-mono); font-size: 0.875rem; color: var(--text-primary); letter-spacing: 0.02em; }
+.nav__logo span { color: var(--accent-green); }
+.nav__badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-mono); font-size: 11px; color: var(--accent-green);
+  border: 1px solid rgba(110,231,183,0.2); background: rgba(110,231,183,0.06);
+  padding: 3px 10px; border-radius: var(--radius-pill);
+}
+.nav__dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent-green);
+  animation: pulse-green 2.5s ease-in-out infinite;
+}
+@keyframes pulse-green {
+  0%,100% { box-shadow: 0 0 0 3px rgba(110,231,183,0.15); }
+  50%      { box-shadow: 0 0 0 6px rgba(110,231,183,0.05); }
+}
+
+/* LAYOUT */
+.main { max-width: 1080px; margin: 0 auto; padding: 80px 1.5rem 4rem; }
+
+/* HEADER */
+.page-header { margin-bottom: 2.5rem; }
+.page-header h1 { font-size: clamp(24px,3.5vw,36px); font-weight: 600; letter-spacing: -0.03em; color: var(--text-primary); margin-bottom: 0.4rem; }
+.page-header h1 em { font-style: italic; font-weight: 300; color: var(--accent-green); }
+.page-header p { font-family: var(--font-mono); font-size: 13px; color: var(--text-muted); }
+
+/* TABS */
+.tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 2.5rem; }
+.tab {
+  padding: 10px 18px; font-size: 13px; font-weight: 500;
+  font-family: var(--font-mono); color: var(--text-muted);
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+  transition: color var(--transition); letter-spacing: 0.02em;
+}
+.tab:hover { color: var(--text-primary); }
+.tab.active { color: var(--accent-green); border-bottom-color: var(--accent-green); }
+.pane { display: none; }
+.pane.active { display: block; }
+
+/* CARDS */
+.card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.25rem 1.5rem; margin-bottom: 1rem;
+}
+.card:last-child { margin-bottom: 0; }
+.card__title {
+  font-size: 13px; font-weight: 600; color: var(--text-primary); opacity: 0.7;
+  font-family: var(--font-mono); letter-spacing: 0.05em;
+  text-transform: uppercase; margin-bottom: 1.25rem;
+}
+
+/* METRICS */
+.metrics-row {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(140px,1fr));
+  gap: 1px; background: var(--border);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  overflow: hidden; margin-bottom: 1rem;
+}
+.metric { background: var(--bg-card); padding: 1.25rem 1.5rem; }
+.metric__label { font-family: var(--font-mono); font-size: 11px; color: var(--text-subtle); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+.metric__value { font-size: 28px; font-weight: 400; letter-spacing: -0.03em; color: var(--text-primary); line-height: 1; }
+.metric__value.pass { color: var(--accent-green); }
+.metric__value.warn { color: var(--accent-yellow); }
+.metric__value.fail { color: var(--accent-red); }
+.metric__hint { font-family: var(--font-mono); font-size: 11px; color: var(--text-subtle); margin-top: 4px; }
+
+/* TWO COL */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+.three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+
+/* SCORE BARS */
+.score-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.score-row:last-of-type { margin-bottom: 0; }
+.score-label { font-family: var(--font-mono); font-size: 11px; color: var(--text-subtle); width: 120px; flex-shrink: 0; }
+.score-bar-wrap { flex: 1; height: 3px; background: rgba(255,255,255,0.06); border-radius: 2px; overflow: hidden; }
+.score-bar { height: 100%; border-radius: 2px; }
+.bar-pass { background: var(--accent-green); }
+.bar-warn { background: var(--accent-yellow); }
+.bar-fail { background: var(--accent-red); }
+.score-val { font-family: var(--font-mono); font-size: 12px; width: 34px; text-align: right; }
+.score-val.pass { color: var(--accent-green); }
+.score-val.warn { color: var(--accent-yellow); }
+
+/* SOURCE LIST */
+.source-list { list-style: none; }
+.source-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 0; border-bottom: 1px solid rgba(30,41,59,0.5); font-size: 13px;
+}
+.source-item:last-child { border-bottom: none; }
+.source-name { font-family: var(--font-mono); font-size: 12px; color: var(--text-primary); }
+.source-type { font-family: var(--font-mono); font-size: 10px; color: var(--text-subtle); background: rgba(255,255,255,0.04); border: 1px solid var(--border); padding: 2px 8px; border-radius: var(--radius-sm); text-transform: uppercase; letter-spacing: 0.05em; }
+.chunk-n { font-family: var(--font-mono); font-size: 11px; color: var(--text-subtle); background: rgba(255,255,255,0.04); border: 1px solid var(--border); padding: 2px 8px; border-radius: var(--radius-sm); }
+
+/* ARCH STEPS */
+.arch-step { display: flex; align-items: flex-start; gap: 14px; padding: 12px 0; border-bottom: 1px solid rgba(30,41,59,0.5); }
+.arch-step:last-child { border-bottom: none; }
+.arch-icon { width: 30px; height: 30px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 15px; }
+.ai-default { background: rgba(255,255,255,0.04); color: var(--text-subtle); }
+.ai-green   { background: rgba(110,231,183,0.1);  color: var(--accent-green); }
+.ai-violet  { background: rgba(129,140,248,0.1);  color: var(--accent-violet); }
+.ai-yellow  { background: rgba(252,211,77,0.1);   color: var(--accent-yellow); }
+.ai-red     { background: rgba(248,113,113,0.1);  color: var(--accent-red); }
+.arch-name { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+.arch-desc { font-size: 13px; color: var(--text-primary); opacity: 0.75; margin-top: 2px; line-height: 1.5; }
+.arch-desc code { font-family: var(--font-mono); font-size: 11px; color: var(--accent-violet); background: rgba(129,140,248,0.08); padding: 1px 5px; border-radius: 3px; }
+.arch-badge { display: inline-block; font-family: var(--font-mono); font-size: 10px; padding: 1px 7px; border-radius: var(--radius-pill); margin-left: 6px; vertical-align: middle; }
+.badge-ruta { background: rgba(110,231,183,0.1); color: var(--accent-green); border: 1px solid rgba(110,231,183,0.2); }
+.badge-cond { background: rgba(252,211,77,0.1); color: var(--accent-yellow); border: 1px solid rgba(252,211,77,0.2); }
+
+/* STACK CHIPS */
+.stack-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.stack-group__label { font-family: var(--font-mono); font-size: 11px; color: var(--text-subtle); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; }
+.stack-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.stack-chip { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); border: 1px solid var(--border); background: rgba(255,255,255,0.03); padding: 3px 9px; border-radius: var(--radius-sm); }
+.stack-chip.highlight { color: var(--accent-green); border-color: rgba(110,231,183,0.3); background: rgba(110,231,183,0.05); }
+
+/* ANALYZE FORM */
+.analyze-intro { font-size: 14px; color: var(--text-muted); margin-bottom: 1.25rem; line-height: 1.6; }
+.textarea-wrap {
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--bg-card); margin-bottom: 0.75rem;
+  transition: border-color var(--transition);
+}
+.textarea-wrap:focus-within { border-color: rgba(110,231,183,0.35); }
+.textarea-wrap textarea {
+  width: 100%; min-height: 140px; padding: 12px 14px;
+  font-size: 13px; font-family: var(--font-sans);
+  color: var(--text-primary); background: transparent;
+  border: none; outline: none; resize: vertical; line-height: 1.6;
+}
+.textarea-wrap textarea::placeholder { color: var(--text-subtle); }
+.url-row { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-top: 1px solid var(--border); }
+.url-row label { font-family: var(--font-mono); font-size: 11px; color: var(--text-subtle); flex-shrink: 0; }
+.url-row input { flex: 1; font-size: 13px; font-family: var(--font-mono); color: var(--text-muted); background: transparent; border: none; outline: none; }
+.url-row input::placeholder { color: var(--text-subtle); opacity: 0.5; }
+.form-actions { display: flex; align-items: center; gap: 12px; margin-bottom: 2rem; }
+.btn-analyze {
+  padding: 10px 22px; font-size: 13px; font-weight: 500;
+  font-family: var(--font-mono); border-radius: var(--radius-sm);
+  background: var(--accent-green); color: #0A0A0F;
+  transition: opacity var(--transition), transform var(--transition);
+}
+.btn-analyze:hover:not(:disabled) { opacity: 0.85; transform: scale(0.98); }
+.btn-analyze:disabled { opacity: 0.3; cursor: not-allowed; }
+.btn-clear { font-family: var(--font-mono); font-size: 12px; color: var(--text-subtle); padding: 10px 14px; transition: color var(--transition); }
+.btn-clear:hover { color: var(--text-muted); }
+.threshold-hint { font-family: var(--font-mono); font-size: 11px; color: var(--text-subtle); }
+.threshold-hint span { color: var(--accent-green); }
+
+/* RESULTADO */
+.result-panel { display: none; animation: slideIn 0.25s ease; }
+.result-panel.visible { display: block; }
+@keyframes slideIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+
+.result-hero {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1rem;
+}
+.result-hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+.result-empresa { font-size: 20px; font-weight: 600; color: var(--text-primary); letter-spacing: -0.02em; }
+.result-rol { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.result-ruta-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-mono); font-size: 12px;
+  padding: 5px 12px; border-radius: var(--radius-pill);
+  white-space: nowrap; flex-shrink: 0;
+}
+.ruta-match   { background: rgba(110,231,183,0.1); color: var(--accent-green);  border: 1px solid rgba(110,231,183,0.25); }
+.ruta-gaps    { background: rgba(252,211,77,0.1);  color: var(--accent-yellow); border: 1px solid rgba(252,211,77,0.25); }
+.ruta-over    { background: rgba(129,140,248,0.1); color: var(--accent-violet); border: 1px solid rgba(129,140,248,0.25); }
+.ruta-rubro   { background: rgba(248,113,113,0.1); color: var(--accent-red);    border: 1px solid rgba(248,113,113,0.25); }
+.ruta-error   { background: rgba(248,113,113,0.1); color: var(--accent-red);    border: 1px solid rgba(248,113,113,0.25); }
+
+.score-display { display: flex; align-items: center; gap: 16px; }
+.score-big { font-size: 48px; font-weight: 300; letter-spacing: -0.04em; line-height: 1; }
+.score-big.pass { color: var(--accent-green); }
+.score-big.warn { color: var(--accent-yellow); }
+.score-big.fail { color: var(--accent-red); }
+.score-meta { flex: 1; }
+.score-bar-large { height: 4px; background: rgba(255,255,255,0.06); border-radius: 2px; overflow: hidden; margin-bottom: 6px; }
+.score-bar-large-fill { height: 100%; border-radius: 2px; transition: width 0.8s ease; }
+.score-legend { display: flex; justify-content: space-between; }
+.score-legend span { font-family: var(--font-mono); font-size: 10px; color: var(--text-subtle); }
+.score-justificacion { font-size: 14px; color: var(--text-muted); line-height: 1.7; border-left: 2px solid rgba(110,231,183,0.2); padding-left: 1rem; margin-top: 1.25rem; }
+
+/* LISTAS MATCH/GAPS */
+.tag-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0.75rem; }
+.tag {
+  font-family: var(--font-mono); font-size: 11px;
+  padding: 3px 9px; border-radius: var(--radius-sm);
+}
+.tag-match  { color: var(--accent-green);  background: rgba(110,231,183,0.08); border: 1px solid rgba(110,231,183,0.2); }
+.tag-gap    { color: var(--accent-yellow); background: rgba(252,211,77,0.08);  border: 1px solid rgba(252,211,77,0.2); }
+.tag-excess { color: var(--accent-violet); background: rgba(129,140,248,0.08); border: 1px solid rgba(129,140,248,0.2); }
+
+/* EMPRESA INFO */
+.empresa-pros-cons { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+.pro-con-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 8px; }
+.pro-con-label.pos { color: var(--accent-green); }
+.pro-con-label.neg { color: var(--accent-red); }
+.pro-con-item { font-size: 13px; color: var(--text-muted); padding: 4px 0; border-bottom: 1px solid rgba(30,41,59,0.4); display: flex; align-items: flex-start; gap: 6px; }
+.pro-con-item:last-child { border-bottom: none; }
+.pro-con-item i { flex-shrink: 0; margin-top: 3px; font-size: 13px; }
+
+/* CARTA */
+.carta-content {
+  font-size: 14px; color: var(--text-muted); line-height: 1.85;
+  white-space: pre-wrap; font-family: var(--font-sans);
+  border-left: 2px solid rgba(110,231,183,0.15); padding-left: 1rem;
+}
+.carta-actions { display: flex; gap: 8px; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+.btn-copy {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-mono); font-size: 12px;
+  color: var(--text-muted); padding: 6px 12px;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  transition: color var(--transition), border-color var(--transition);
+}
+.btn-copy:hover { color: var(--accent-green); border-color: rgba(110,231,183,0.3); }
+
+/* GAPS TABLE */
+.gaps-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.gaps-table th { font-family: var(--font-mono); font-size: 10px; color: var(--text-subtle); text-transform: uppercase; letter-spacing: 0.07em; padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+.gaps-table td { padding: 10px 12px; border-bottom: 1px solid rgba(30,41,59,0.4); color: var(--text-muted); vertical-align: top; line-height: 1.5; }
+.gaps-table tr:last-child td { border-bottom: none; }
+.gaps-table td:first-child { font-family: var(--font-mono); color: var(--accent-yellow); font-size: 12px; }
+.gaps-table td:last-child { font-family: var(--font-mono); font-size: 11px; color: var(--text-subtle); }
+
+/* LOADING */
+.analyzing { display: none; padding: 2.5rem 1rem; text-align: center; }
+.analyzing.visible { display: block; }
+.typing-dots { display: inline-flex; gap: 5px; align-items: center; }
+.typing-dots span { width: 5px; height: 5px; border-radius: 50%; background: var(--accent-green); opacity: 0.4; animation: typing-dot 1.2s ease-in-out infinite; }
+.typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+.typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typing-dot { 0%,60%,100% { opacity: 0.4; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-4px); } }
+.analyzing-label { font-family: var(--font-mono); font-size: 13px; color: var(--text-subtle); margin-top: 12px; }
+.analyzing-step { font-family: var(--font-mono); font-size: 11px; color: var(--text-subtle); margin-top: 6px; opacity: 0.6; }
+
+/* UMBRAL VISUAL */
+.threshold-bar { position: relative; height: 8px; background: rgba(255,255,255,0.05); border-radius: 4px; margin: 1rem 0 0.5rem; overflow: visible; }
+.threshold-zone { position: absolute; top: 0; height: 100%; background: rgba(110,231,183,0.15); border-left: 1px solid rgba(110,231,183,0.3); border-right: 1px solid rgba(110,231,183,0.3); }
+.threshold-label { position: absolute; top: 12px; font-family: var(--font-mono); font-size: 10px; color: var(--text-subtle); transform: translateX(-50%); white-space: nowrap; }
+.threshold-marker { position: absolute; top: -3px; width: 14px; height: 14px; border-radius: 50%; background: var(--accent-green); border: 2px solid var(--bg-card); transform: translateX(-50%); transition: left 0.8s ease; }
+.threshold-marker.warn { background: var(--accent-yellow); }
+.threshold-marker.fail { background: var(--accent-red); }
+
+/* FOOTER */
+.footer { border-top: 1px solid var(--border); padding: 1.5rem 0; margin-top: 4rem; }
+.footer__inner { max-width: 1080px; margin: 0 auto; padding: 0 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+.footer__copy { font-family: var(--font-mono); font-size: 12px; color: var(--text-subtle); }
+.footer__link { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); transition: color var(--transition); }
+.footer__link:hover { color: var(--accent-green); }
+
+/* RESPONSIVE */
+@media (max-width: 700px) {
+  .two-col, .three-col, .stack-grid, .empresa-pros-cons { grid-template-columns: 1fr; }
+  .metrics-row { grid-template-columns: 1fr 1fr; }
+  .score-display { flex-direction: column; gap: 10px; }
+  .result-hero-top { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav__inner">
+    <a href="https://gaxoblanco.com" class="nav__logo">gaxoblanco<span>_</span>job_agent</a>
+    <span class="nav__badge"><span class="nav__dot"></span>agente activo</span>
+  </div>
+</nav>
+
+<main class="main">
+
+  <header class="page-header">
+    <h1>job match <em>agent</em></h1>
+    <p>gaxoblanco · LangGraph · llama3.1:8b · ChromaDB · nomic-embed-text · umbrales MIN=60 MAX=90</p>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab active" role="tab" onclick="switchTab('analizar',this)">analizar oferta</button>
+    <button class="tab" role="tab" onclick="switchTab('resultado',this)">resultado</button>
+    <button class="tab" role="tab" onclick="switchTab('perfil',this)">perfil</button>
+    <button class="tab" role="tab" onclick="switchTab('arquitectura',this)">arquitectura</button>
+    <button class="tab" role="tab" onclick="switchTab('stack',this)">stack</button>
+  </div>
+
+  <!-- ── ANALIZAR ─────────────────────────────────── -->
+  <section class="pane active" id="pane-analizar" role="tabpanel">
+
+    <div class="card">
+      <div class="card__title">oferta de trabajo</div>
+      <p class="analyze-intro">Pegá el texto completo de la oferta o ingresá la URL. El agente analiza el match contra tu CV, GitHub y HuggingFace, y genera carta de motivación si el score está entre 60 y 90.</p>
+
+      <div class="textarea-wrap">
+        <textarea id="oferta-texto" placeholder="Pegá el texto de la oferta aquí — nombre del puesto, empresa, requisitos, stack, beneficios..."></textarea>
+        <div class="url-row">
+          <label>URL:</label>
+          <input type="url" id="oferta-url" placeholder="https://linkedin.com/jobs/... (opcional — LinkedIn requiere pegar el texto)" />
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn-analyze" id="btn-analyze" onclick="analizarOferta()">
+          <i class="ti ti-search" aria-hidden="true"></i> analizar
+        </button>
+        <button class="btn-clear" onclick="limpiarForm()">limpiar</button>
+        <span class="threshold-hint">match válido: <span>60</span> – <span>90</span> · sobre 90 = over-qualified · bajo 60 = gaps</span>
+      </div>
+
+      <div class="analyzing" id="analyzing">
+        <div class="typing-dots"><span></span><span></span><span></span></div>
+        <p class="analyzing-label" id="analyzing-label">analizando oferta...</p>
+        <p class="analyzing-step" id="analyzing-step">parse → retrieval → evaluación → decisión</p>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card__title">cómo funciona</div>
+        <div class="arch-step">
+          <div class="arch-icon ai-violet"><i class="ti ti-file-text" aria-hidden="true"></i></div>
+          <div><div class="arch-name">parse oferta</div><div class="arch-desc">extrae rol, empresa, stack requerido, beneficios, idioma y sector</div></div>
+        </div>
+        <div class="arch-step">
+          <div class="arch-icon ai-green"><i class="ti ti-database" aria-hidden="true"></i></div>
+          <div><div class="arch-name">retrieval RAG</div><div class="arch-desc">consulta CV + GitHub pinneados + HuggingFace en ChromaDB (MMR k=6)</div></div>
+        </div>
+        <div class="arch-step">
+          <div class="arch-icon ai-yellow"><i class="ti ti-brain" aria-hidden="true"></i></div>
+          <div><div class="arch-name">evaluación LLM</div><div class="arch-desc">score 0–100 · detecta fuera de rubro · lista matches y gaps</div></div>
+        </div>
+        <div class="arch-step">
+          <div class="arch-icon ai-green"><i class="ti ti-git-branch" aria-hidden="true"></i></div>
+          <div><div class="arch-name">decisión</div><div class="arch-desc">4 rutas posibles según score y rubro — sin LLM, lógica pura</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__title">zonas de score</div>
+        <div style="padding: 0.5rem 0 2rem">
+          <div class="threshold-bar">
+            <div class="threshold-zone" style="left:60%;width:30%"></div>
+            <span class="threshold-label" style="left:0%">0</span>
+            <span class="threshold-label" style="left:60%">60</span>
+            <span class="threshold-label" style="left:90%">90</span>
+            <span class="threshold-label" style="left:100%">100</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:0.5rem">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="width:10px;height:10px;border-radius:50%;background:var(--accent-red);flex-shrink:0"></div>
+            <span style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted)">0–59 · gaps detectados — qué estudiar para postularse</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="width:10px;height:10px;border-radius:50%;background:var(--accent-green);flex-shrink:0"></div>
+            <span style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted)">60–90 · match válido — carta de motivación + info empresa</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="width:10px;height:10px;border-radius:50%;background:var(--accent-violet);flex-shrink:0"></div>
+            <span style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted)">91–100 · over-qualified — por qué no conviene postularse</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="width:10px;height:10px;border-radius:50%;background:var(--accent-red);opacity:0.5;flex-shrink:0"></div>
+            <span style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted)">fuera de rubro — empresa no aplica al sector del perfil</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ── RESULTADO ───────────────────────────────── -->
+  <section class="pane" id="pane-resultado" role="tabpanel">
+
+    <div id="resultado-vacio" style="text-align:center;padding:4rem 1rem">
+      <i class="ti ti-search" style="font-size:40px;color:var(--text-subtle)" aria-hidden="true"></i>
+      <p style="font-family:var(--font-mono);font-size:13px;color:var(--text-subtle);margin-top:1rem">sin análisis todavía — ingresá una oferta en la pestaña <strong style="color:var(--text-muted)">analizar oferta</strong></p>
+    </div>
+
+    <div class="result-panel" id="result-panel">
+
+      <!-- HERO SCORE -->
+      <div class="result-hero" id="result-hero">
+        <div class="result-hero-top">
+          <div>
+            <div class="result-empresa" id="r-empresa">—</div>
+            <div class="result-rol" id="r-rol">—</div>
+          </div>
+          <span class="result-ruta-badge" id="r-ruta-badge">—</span>
+        </div>
+        <div class="score-display">
+          <div class="score-big" id="r-score-num">—</div>
+          <div class="score-meta">
+            <div class="score-bar-large">
+              <div class="score-bar-large-fill" id="r-score-bar" style="width:0%"></div>
+            </div>
+            <div class="score-legend">
+              <span>0</span><span id="r-min-label" style="color:var(--accent-green)">MIN 60</span><span id="r-max-label" style="color:var(--accent-violet)">MAX 90</span><span>100</span>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap" id="r-meta-chips"></div>
+          </div>
+        </div>
+        <div class="score-justificacion" id="r-justificacion"></div>
+      </div>
+
+      <!-- MATCHES / GAPS / EXCESOS -->
+      <div class="three-col" id="r-tags-section">
+        <div class="card">
+          <div class="card__title" style="color:var(--accent-green)">matches</div>
+          <div class="tag-list" id="r-matches"></div>
+        </div>
+        <div class="card">
+          <div class="card__title" style="color:var(--accent-yellow)">gaps</div>
+          <div class="tag-list" id="r-gaps"></div>
+        </div>
+        <div class="card">
+          <div class="card__title" style="color:var(--accent-violet)">excesos</div>
+          <div class="tag-list" id="r-excesos"></div>
+        </div>
+      </div>
+
+      <!-- EMPRESA INFO (solo ruta match) -->
+      <div class="card" id="r-empresa-section" style="display:none">
+        <div class="card__title">empresa</div>
+        <p id="r-empresa-desc" style="font-size:14px;color:var(--text-muted);line-height:1.7;margin-bottom:1rem"></p>
+        <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:1rem">
+          <div>
+            <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-subtle);text-transform:uppercase;letter-spacing:0.06em">cultura</span>
+            <p id="r-empresa-cultura" style="font-size:13px;color:var(--text-muted);margin-top:4px"></p>
+          </div>
+          <div>
+            <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-subtle);text-transform:uppercase;letter-spacing:0.06em">tecnología</span>
+            <p id="r-empresa-tech" style="font-size:13px;color:var(--text-muted);margin-top:4px"></p>
+          </div>
+        </div>
+        <div class="empresa-pros-cons">
+          <div>
+            <div class="pro-con-label pos"><i class="ti ti-circle-check" aria-hidden="true"></i> pros</div>
+            <div id="r-empresa-pros"></div>
+          </div>
+          <div>
+            <div class="pro-con-label neg"><i class="ti ti-alert-circle" aria-hidden="true"></i> contras</div>
+            <div id="r-empresa-contras"></div>
+          </div>
+        </div>
+        <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border)">
+          <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-subtle)">fuentes: </span>
+          <span id="r-empresa-fuentes" style="font-family:var(--font-mono);font-size:11px;color:var(--text-subtle)"></span>
+        </div>
+      </div>
+
+      <!-- CARTA (solo ruta match) -->
+      <div class="card" id="r-carta-section" style="display:none">
+        <div class="card__title">carta de motivación</div>
+        <div class="carta-content" id="r-carta"></div>
+        <div class="carta-actions">
+          <button class="btn-copy" onclick="copiarCarta()">
+            <i class="ti ti-copy" aria-hidden="true"></i> copiar carta
+          </button>
+          <span id="copy-confirm" style="font-family:var(--font-mono);font-size:12px;color:var(--accent-green);display:none">
+            <i class="ti ti-check" aria-hidden="true"></i> copiada
+          </span>
+        </div>
+      </div>
+
+      <!-- GAPS ANÁLISIS (solo ruta gaps) -->
+      <div class="card" id="r-gaps-section" style="display:none">
+        <div class="card__title">análisis de brechas</div>
+        <p id="r-gaps-resumen" style="font-size:14px;color:var(--text-muted);line-height:1.7;margin-bottom:1.25rem;border-left:2px solid rgba(252,211,77,0.25);padding-left:1rem"></p>
+        <table class="gaps-table" id="r-gaps-table">
+          <thead>
+            <tr>
+              <th>gap</th>
+              <th>acción</th>
+              <th>tiempo estimado</th>
+            </tr>
+          </thead>
+          <tbody id="r-gaps-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- OVER QUALIFICATION (solo ruta over_qual) -->
+      <div class="card" id="r-over-section" style="display:none">
+        <div class="card__title">sobre-calificación</div>
+        <p id="r-over-resumen" style="font-size:14px;color:var(--text-muted);line-height:1.7;margin-bottom:1.25rem;border-left:2px solid rgba(129,140,248,0.25);padding-left:1rem"></p>
+        <div class="two-col">
+          <div>
+            <p style="font-family:var(--font-mono);font-size:11px;color:var(--text-subtle);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">riesgos de postularse</p>
+            <div id="r-over-riesgos"></div>
+          </div>
+          <div>
+            <p style="font-family:var(--font-mono);font-size:11px;color:var(--text-subtle);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">cuándo podría tener sentido</p>
+            <p id="r-over-excepciones" style="font-size:13px;color:var(--text-muted);line-height:1.6"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- FUERA DE RUBRO -->
+      <div class="card" id="r-rubro-section" style="display:none">
+        <div class="card__title">fuera del rubro</div>
+        <p id="r-rubro-resumen" style="font-size:14px;color:var(--text-muted);line-height:1.7;margin-bottom:1.25rem;border-left:2px solid rgba(248,113,113,0.25);padding-left:1rem"></p>
+        <div class="two-col">
+          <div class="metric" style="border-radius:var(--radius)">
+            <div class="metric__label">sector de la oferta</div>
+            <div class="metric__value" style="font-size:18px;padding-top:4px" id="r-rubro-oferta">—</div>
+          </div>
+          <div class="metric" style="border-radius:var(--radius)">
+            <div class="metric__label">sector del perfil</div>
+            <div class="metric__value" style="font-size:18px;padding-top:4px" id="r-rubro-perfil">—</div>
+          </div>
+        </div>
+        <div id="r-rubro-aplicar" style="margin-top:1rem;padding:1rem;border:1px solid var(--border);border-radius:var(--radius);display:none">
+          <p style="font-family:var(--font-mono);font-size:11px;color:var(--accent-yellow);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px"><i class="ti ti-bulb" aria-hidden="true"></i> podría aplicar igual</p>
+          <p id="r-rubro-aplicar-razon" style="font-size:13px;color:var(--text-muted);line-height:1.6"></p>
+        </div>
+      </div>
+
+      <!-- METADATA -->
+      <div class="card">
+        <div class="card__title">trace</div>
+        <div class="two-col" style="margin-bottom:0">
+          <ul class="source-list">
+            <li class="source-item"><span class="source-name">idioma detectado</span><span class="chunk-n" id="r-idioma">—</span></li>
+            <li class="source-item"><span class="source-name">nivel</span><span class="chunk-n" id="r-nivel">—</span></li>
+            <li class="source-item"><span class="source-name">sector</span><span class="chunk-n" id="r-sector">—</span></li>
+            <li class="source-item"><span class="source-name">modalidad</span><span class="chunk-n" id="r-modalidad">—</span></li>
+          </ul>
+          <div>
+            <div style="margin-bottom:8px"><span style="font-family:var(--font-mono);font-size:11px;color:var(--text-subtle);text-transform:uppercase;letter-spacing:0.06em">stack requerido</span></div>
+            <div class="tag-list" id="r-stack-req"></div>
+            <div style="margin-top:12px;margin-bottom:8px"><span style="font-family:var(--font-mono);font-size:11px;color:var(--text-subtle);text-transform:uppercase;letter-spacing:0.06em">stack deseable</span></div>
+            <div class="tag-list" id="r-stack-des"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── PERFIL ──────────────────────────────────── -->
+  <section class="pane" id="pane-perfil" role="tabpanel">
+
+    <div class="metrics-row">
+      <div class="metric">
+        <div class="metric__label">fuentes ingestadas</div>
+        <div class="metric__value pass" id="p-total-fuentes">—</div>
+        <div class="metric__hint">CV + GitHub + HF</div>
+      </div>
+      <div class="metric">
+        <div class="metric__label">chunks totales</div>
+        <div class="metric__value" id="p-total-chunks">—</div>
+        <div class="metric__hint">colección job_agent_cv</div>
+      </div>
+      <div class="metric">
+        <div class="metric__label">retrieval</div>
+        <div class="metric__value pass">MMR</div>
+        <div class="metric__hint">k=6 · fetch_k=20 · λ=0.7</div>
+      </div>
+      <div class="metric">
+        <div class="metric__label">embeddings</div>
+        <div class="metric__value pass" style="font-size:14px;padding-top:6px">nomic</div>
+        <div class="metric__hint">nomic-embed-text · Ollama</div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card__title">fuentes de conocimiento</div>
+        <ul class="source-list" id="p-fuentes-lista">
+          <li style="color:var(--text-subtle);font-size:13px;padding:8px 0">cargando desde ChromaDB...</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card__title">análisis recientes</div>
+        <div id="p-historial">
+          <p style="color:var(--text-subtle);font-size:13px">sin análisis todavía</p>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ── ARQUITECTURA ────────────────────────────── -->
+  <section class="pane" id="pane-arquitectura" role="tabpanel">
+
+    <div class="card">
+      <div class="card__title">grafo LangGraph — flujo completo</div>
+
+      <div class="arch-step">
+        <div class="arch-icon ai-default"><i class="ti ti-file-upload" aria-hidden="true"></i></div>
+        <div>
+          <div class="arch-name">input <span class="arch-badge badge-ruta">POST /analyze</span></div>
+          <div class="arch-desc">texto de la oferta o URL · si hay URL se hace fetch + extracción con beautifulsoup4 · fallback a texto si el fetch falla</div>
+        </div>
+      </div>
+
+      <div class="arch-step">
+        <div class="arch-icon ai-violet"><i class="ti ti-file-text" aria-hidden="true"></i></div>
+        <div>
+          <div class="arch-name">nodo: parse_oferta</div>
+          <div class="arch-desc">LLM extrae: rol, empresa, sector, nivel, idioma, stack_requerido, stack_deseable, beneficios, modalidad · idioma inválido defaultea a <code>es</code></div>
+        </div>
+      </div>
+
+      <div class="arch-step">
+        <div class="arch-icon ai-green"><i class="ti ti-database" aria-hidden="true"></i></div>
+        <div>
+          <div class="arch-name">nodo: evaluar_match</div>
+          <div class="arch-desc">query enriquecida con rol + stack → ChromaDB MMR → LLM evalúa match · produce score 0–100, fuera_de_rubro, matches, gaps, excesos · si fuera_de_rubro=True el score no aplica</div>
+        </div>
+      </div>
+
+      <div class="arch-step">
+        <div class="arch-icon ai-yellow"><i class="ti ti-git-branch" aria-hidden="true"></i></div>
+        <div>
+          <div class="arch-name">nodo: decidir <span class="arch-badge badge-cond">sin LLM</span></div>
+          <div class="arch-desc">compara score contra MIN_SCORE=60 y MAX_SCORE=90 · fuera_de_rubro tiene prioridad sobre el score · 4 rutas posibles</div>
+        </div>
+      </div>
+
+      <div class="arch-step">
+        <div class="arch-icon ai-green"><i class="ti ti-building" aria-hidden="true"></i></div>
+        <div>
+          <div class="arch-name">nodo: buscar_empresa <span class="arch-badge badge-ruta">solo ruta match</span></div>
+          <div class="arch-desc">DuckDuckGo (primario, sin API key) + Tavily fallback · 2 queries: general + reviews · LLM sintetiza pros, contras, cultura, tech · fallo no es error fatal</div>
+        </div>
+      </div>
+
+      <div class="arch-step">
+        <div class="arch-icon ai-green"><i class="ti ti-mail" aria-hidden="true"></i></div>
+        <div>
+          <div class="arch-name">nodo: generar_carta <span class="arch-badge badge-ruta">solo ruta match</span></div>
+          <div class="arch-desc">carta en el idioma de la oferta · temperature=0.5 (más natural que el resto) · menciona info de empresa y beneficios específicos · sin datos de contacto</div>
+        </div>
+      </div>
+
+      <div class="arch-step">
+        <div class="arch-icon ai-yellow"><i class="ti ti-chart-bar" aria-hidden="true"></i></div>
+        <div>
+          <div class="arch-name">nodo: explicar_gaps <span class="arch-badge badge-cond">ruta gaps</span></div>
+          <div class="arch-desc">gaps críticos vs parciales · sugerencias concretas con tiempo estimado · constructivo — no solo lista problemas</div>
+        </div>
+      </div>
+
+      <div class="arch-step">
+        <div class="arch-icon ai-violet"><i class="ti ti-trending-up" aria-hidden="true"></i></div>
+        <div>
+          <div class="arch-name">nodo: explicar_over_qualification <span class="arch-badge badge-cond">ruta over_qual</span></div>
+          <div class="arch-desc">lista excesos críticos · riesgos de postularse igual · evalúa cuándo tendría sentido de todas formas</div>
+        </div>
+      </div>
+
+      <div class="arch-step">
+        <div class="arch-icon ai-red"><i class="ti ti-building-off" aria-hidden="true"></i></div>
+        <div>
+          <div class="arch-name">nodo: explicar_fuera_de_rubro <span class="arch-badge badge-cond">ruta fuera_de_rubro</span></div>
+          <div class="arch-desc">contrasta sector de la oferta vs sector del perfil · evalúa si podría aplicar de todas formas (ej: banco buscando ML engineer es válido)</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="card">
+      <div class="card__title">fuentes de perfil — ingesta incremental</div>
+      <div class="arch-step">
+        <div class="arch-icon ai-violet"><i class="ti ti-file-type-pdf" aria-hidden="true"></i></div>
+        <div><div class="arch-name">CV — PDF o Markdown</div><div class="arch-desc"><code>pdfplumber</code> página por página · fallback a <code>.md</code> si el PDF es escaneado · chunk_size=400, overlap=40 · detección de cambios por hash MD5</div></div>
+      </div>
+      <div class="arch-step">
+        <div class="arch-icon ai-default"><i class="ti ti-brand-github" aria-hidden="true"></i></div>
+        <div><div class="arch-name">GitHub — repos pinneados</div><div class="arch-desc">GraphQL API · repos que elegiste mostrar en tu perfil · descripción + lenguaje + README (600 chars) · siempre re-ingesta</div></div>
+      </div>
+      <div class="arch-step">
+        <div class="arch-icon ai-yellow"><i class="ti ti-brand-python" aria-hidden="true"></i></div>
+        <div><div class="arch-name">HuggingFace — modelos y spaces</div><div class="arch-desc">API pública sin token · modelos + spaces publicados · tarea, tags y descripción · siempre re-ingesta</div></div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ── STACK ───────────────────────────────────── -->
+  <section class="pane" id="pane-stack" role="tabpanel">
+    <div class="card">
+      <div class="card__title">stack tecnológico</div>
+      <div class="stack-grid">
+        <div>
+          <p class="stack-group__label">agente</p>
+          <div class="stack-chips">
+            <span class="stack-chip highlight">LangGraph 0.3</span>
+            <span class="stack-chip">LangChain 0.3</span>
+            <span class="stack-chip">Python 3.11</span>
+            <span class="stack-chip">FastAPI 0.115</span>
+          </div>
+        </div>
+        <div>
+          <p class="stack-group__label">retrieval</p>
+          <div class="stack-chips">
+            <span class="stack-chip highlight">ChromaDB 0.6.3</span>
+            <span class="stack-chip">nomic-embed-text</span>
+            <span class="stack-chip">Ollama 0.6.8</span>
+            <span class="stack-chip">MMR k=6</span>
+            <span class="stack-chip">pdfplumber</span>
+          </div>
+        </div>
+        <div>
+          <p class="stack-group__label">llm</p>
+          <div class="stack-chips">
+            <span class="stack-chip highlight">llama3.1:8b</span>
+            <span class="stack-chip">HuggingFace API</span>
+            <span class="stack-chip">Ollama (dev)</span>
+            <span class="stack-chip">temp=0.2</span>
+            <span class="stack-chip">temp=0.5 carta</span>
+          </div>
+        </div>
+        <div>
+          <p class="stack-group__label">búsqueda web</p>
+          <div class="stack-chips">
+            <span class="stack-chip">DuckDuckGo</span>
+            <span class="stack-chip">Tavily fallback</span>
+            <span class="stack-chip">httpx</span>
+            <span class="stack-chip">beautifulsoup4</span>
+          </div>
+        </div>
+        <div>
+          <p class="stack-group__label">infraestructura</p>
+          <div class="stack-chips">
+            <span class="stack-chip">Docker</span>
+            <span class="stack-chip">Docker Compose</span>
+            <span class="stack-chip">Raspberry Pi 4</span>
+            <span class="stack-chip">8GB RAM</span>
+          </div>
+        </div>
+        <div>
+          <p class="stack-group__label">testing</p>
+          <div class="stack-chips">
+            <span class="stack-chip">pytest 8.3</span>
+            <span class="stack-chip">56 tests unitarios</span>
+            <span class="stack-chip">unittest.mock</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card__title">decisiones de diseño</div>
+      <div class="arch-step">
+        <div class="arch-icon ai-green"><i class="ti ti-git-branch" aria-hidden="true"></i></div>
+        <div><div class="arch-name">LangGraph sobre AgentExecutor</div><div class="arch-desc">grafo explícito con aristas condicionales — los umbrales son lógica de negocio, no decisiones del LLM</div></div>
+      </div>
+      <div class="arch-step">
+        <div class="arch-icon ai-yellow"><i class="ti ti-math" aria-hidden="true"></i></div>
+        <div><div class="arch-name">nodo decidir sin LLM</div><div class="arch-desc">comparación numérica pura — gastar tokens para comparar score contra umbrales no tiene sentido</div></div>
+      </div>
+      <div class="arch-step">
+        <div class="arch-icon ai-violet"><i class="ti ti-language" aria-hidden="true"></i></div>
+        <div><div class="arch-name">idioma detectado en parse_oferta</div><div class="arch-desc">una sola detección propagada a todos los nodos — carta, gaps y análisis en el idioma de la oferta</div></div>
+      </div>
+      <div class="arch-step">
+        <div class="arch-icon ai-default"><i class="ti ti-cpu" aria-hidden="true"></i></div>
+        <div><div class="arch-name">embeddings siempre en Ollama</div><div class="arch-desc">nomic-embed-text corre en CPU — funciona en Raspberry Pi sin GPU, sin costo de API</div></div>
+      </div>
+      <div class="arch-step">
+        <div class="arch-icon ai-red"><i class="ti ti-building-off" aria-hidden="true"></i></div>
+        <div><div class="arch-name">fuera_de_rubro con prioridad sobre score</div><div class="arch-desc">si la empresa no aplica al sector, el score numérico no tiene sentido — se corta el análisis antes</div></div>
+      </div>
+    </div>
+
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="footer__inner">
+    <span class="footer__copy">gastón blanco · job_agent · Mayo 2026</span>
+    <div style="display:flex;gap:1.5rem">
+      <a href="https://gaxoblanco.com" class="footer__link">portfolio</a>
+      <a href="https://github.com/gaxoblanco" class="footer__link">github</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+const API = '';
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+  document.getElementById('pane-' + name).classList.add('active');
+  btn.classList.add('active');
+  if (name === 'perfil') cargarPerfil();
+}
+
+function limpiarForm() {
+  document.getElementById('oferta-texto').value = '';
+  document.getElementById('oferta-url').value = '';
+}
+
+const STEPS = [
+  'parseando oferta...',
+  'consultando ChromaDB...',
+  'evaluando match con LLM...',
+  'decidiendo ruta...',
+  'buscando info de empresa...',
+  'generando output...',
+];
+let stepInterval;
+
+function startSteps() {
+  let i = 0;
+  const el = document.getElementById('analyzing-step');
+  el.textContent = STEPS[0];
+  stepInterval = setInterval(() => {
+    i = (i + 1) % STEPS.length;
+    el.textContent = STEPS[i];
+  }, 4000);
+}
+
+function stopSteps() {
+  clearInterval(stepInterval);
+}
+
+async function analizarOferta() {
+  const texto = document.getElementById('oferta-texto').value.trim();
+  const url   = document.getElementById('oferta-url').value.trim();
+
+  if (!texto && !url) {
+    document.getElementById('oferta-texto').focus();
+    return;
+  }
+
+  document.getElementById('btn-analyze').disabled = true;
+  document.getElementById('analyzing').classList.add('visible');
+  document.getElementById('analyzing-label').textContent = 'analizando oferta...';
+  startSteps();
+
+  const historial = JSON.parse(localStorage.getItem('job_agent_historial') || '[]');
+
+  try {
+    const res = await fetch(API + '/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ oferta_texto: texto, oferta_url: url || null }),
+    });
+
+    if (!res.ok) throw new Error('Error HTTP ' + res.status);
+    const data = await res.json();
+
+    guardarHistorial(historial, data);
+    renderResultado(data);
+
+    document.querySelector('.tab[onclick*="resultado"]').click();
+
+  } catch (err) {
+    alert('Error al analizar: ' + err.message);
+  } finally {
+    document.getElementById('btn-analyze').disabled = false;
+    document.getElementById('analyzing').classList.remove('visible');
+    stopSteps();
+  }
+}
+
+function guardarHistorial(historial, data) {
+  const oferta = data.oferta || {};
+  const item = {
+    fecha   : new Date().toLocaleString('es-AR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }),
+    empresa : oferta.empresa || '—',
+    rol     : oferta.rol || '—',
+    score   : data.score,
+    ruta    : data.ruta,
+  };
+  historial.unshift(item);
+  if (historial.length > 10) historial.pop();
+  localStorage.setItem('job_agent_historial', JSON.stringify(historial));
+}
+
+function renderResultado(data) {
+  const oferta     = data.oferta || {};
+  const evaluacion = data.evaluacion || {};
+  const score      = data.score;
+  const ruta       = data.ruta;
+
+  document.getElementById('resultado-vacio').style.display = 'none';
+  const panel = document.getElementById('result-panel');
+  panel.classList.add('visible');
+
+  // Hero
+  document.getElementById('r-empresa').textContent = oferta.empresa || '—';
+  document.getElementById('r-rol').textContent = (oferta.nivel || '') + ' · ' + (oferta.rol || '—');
+  document.getElementById('r-justificacion').textContent = evaluacion.justificacion || data.justificacion || '';
+
+  // Score
+  const scoreEl = document.getElementById('r-score-num');
+  const barEl   = document.getElementById('r-score-bar');
+  scoreEl.textContent = score != null ? score : '—';
+  scoreEl.className = 'score-big ' + scoreClass(score);
+  barEl.style.width = (score || 0) + '%';
+  barEl.className = 'score-bar-large-fill ' + barClass(score);
+
+  // Ruta badge
+  const rutaBadge = document.getElementById('r-ruta-badge');
+  rutaBadge.textContent = rutaLabel(ruta);
+  rutaBadge.className = 'result-ruta-badge ruta-' + rutaBadgeClass(ruta);
+
+  // Meta chips
+  const chips = document.getElementById('r-meta-chips');
+  chips.innerHTML = '';
+  if (oferta.modalidad && oferta.modalidad !== 'desconocido') chips.innerHTML += chip(oferta.modalidad);
+  if (oferta.idioma) chips.innerHTML += chip(oferta.idioma);
+  if (oferta.sector) chips.innerHTML += chip(oferta.sector);
+  if (oferta.beneficios && oferta.beneficios.length) oferta.beneficios.slice(0,3).forEach(b => chips.innerHTML += chip(b));
+
+  // Tags
+  renderTags('r-matches', evaluacion.matches || [], 'match');
+  renderTags('r-gaps',    evaluacion.gaps    || [], 'gap');
+  renderTags('r-excesos', evaluacion.excesos || [], 'excess');
+
+  // Stack
+  renderTags('r-stack-req', oferta.stack_requerido || [], 'match');
+  renderTags('r-stack-des', oferta.stack_deseable  || [], 'gap');
+
+  // Trace
+  document.getElementById('r-idioma').textContent   = oferta.idioma   || '—';
+  document.getElementById('r-nivel').textContent    = oferta.nivel    || '—';
+  document.getElementById('r-sector').textContent   = oferta.sector   || '—';
+  document.getElementById('r-modalidad').textContent= oferta.modalidad|| '—';
+
+  // Ocultar todas las secciones condicionales
+  ['r-empresa-section','r-carta-section','r-gaps-section','r-over-section','r-rubro-section'].forEach(id => {
+    document.getElementById(id).style.display = 'none';
+  });
+
+  if (ruta === 'match') {
+    const ei = data.empresa_info || {};
+    if (ei.descripcion && ei.descripcion !== 'No se encontró información') {
+      document.getElementById('r-empresa-section').style.display = 'block';
+      document.getElementById('r-empresa-desc').textContent    = ei.descripcion || '';
+      document.getElementById('r-empresa-cultura').textContent = ei.cultura     || '—';
+      document.getElementById('r-empresa-tech').textContent    = ei.tecnologia  || '—';
+      renderProCon('r-empresa-pros',    ei.pros    || [], 'ti-circle-check', 'var(--accent-green)');
+      renderProCon('r-empresa-contras', ei.contras || [], 'ti-alert-circle',  'var(--accent-red)');
+      document.getElementById('r-empresa-fuentes').textContent = (ei.fuentes || []).join(' · ');
+    }
+    if (data.carta) {
+      document.getElementById('r-carta-section').style.display = 'block';
+      document.getElementById('r-carta').textContent = data.carta;
+    }
+  }
+
+  else if (ruta === 'gaps') {
+    const ga = data.gaps_analisis || {};
+    document.getElementById('r-gaps-section').style.display = 'block';
+    document.getElementById('r-gaps-resumen').textContent   = ga.resumen || '';
+    const tbody = document.getElementById('r-gaps-tbody');
+    tbody.innerHTML = '';
+    (ga.como_cerrarlos || []).forEach(item => {
+      tbody.innerHTML += `<tr><td>${item.gap||'—'}</td><td style="color:var(--text-muted)">${item.accion||'—'}</td><td>${item.tiempo||'—'}</td></tr>`;
+    });
+  }
+
+  else if (ruta === 'over_qualification') {
+    const oa = data.over_analisis || {};
+    document.getElementById('r-over-section').style.display = 'block';
+    document.getElementById('r-over-resumen').textContent    = oa.resumen     || '';
+    document.getElementById('r-over-excepciones').textContent= oa.excepciones || '';
+    const riesgosEl = document.getElementById('r-over-riesgos');
+    riesgosEl.innerHTML = '';
+    (oa.riesgos || []).forEach(r => {
+      riesgosEl.innerHTML += `<div class="pro-con-item"><i class="ti ti-alert-triangle" style="color:var(--accent-yellow)" aria-hidden="true"></i><span>${r}</span></div>`;
+    });
+  }
+
+  else if (ruta === 'fuera_de_rubro') {
+    const ra = data.rubro_analisis || {};
+    document.getElementById('r-rubro-section').style.display = 'block';
+    document.getElementById('r-rubro-resumen').textContent  = ra.resumen       || '';
+    document.getElementById('r-rubro-oferta').textContent   = ra.sector_oferta || '—';
+    document.getElementById('r-rubro-perfil').textContent   = ra.sector_perfil || '—';
+    if (ra.podria_aplicar) {
+      document.getElementById('r-rubro-aplicar').style.display = 'block';
+      document.getElementById('r-rubro-aplicar-razon').textContent = ra.razon_aplicar || '';
+    }
+  }
+}
+
+function renderTags(id, items, type) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.innerHTML = items.length
+    ? items.map(i => `<span class="tag tag-${type}">${i}</span>`).join('')
+    : `<span style="font-family:var(--font-mono);font-size:11px;color:var(--text-subtle)">—</span>`;
+}
+
+function renderProCon(id, items, icon, color) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.innerHTML = items.length
+    ? items.map(i => `<div class="pro-con-item"><i class="ti ${icon}" style="color:${color}" aria-hidden="true"></i><span>${i}</span></div>`).join('')
+    : `<div class="pro-con-item" style="color:var(--text-subtle)">no se encontró información</div>`;
+}
+
+function chip(text) {
+  return `<span style="font-family:var(--font-mono);font-size:10px;padding:2px 8px;border-radius:var(--radius-pill);border:1px solid var(--border);color:var(--text-subtle)">${text}</span>`;
+}
+
+function scoreClass(s) {
+  if (s == null) return '';
+  if (s >= 60 && s <= 90) return 'pass';
+  if (s > 90) return 'warn';
+  return 'fail';
+}
+
+function barClass(s) {
+  if (s == null) return 'bar-pass';
+  if (s >= 60 && s <= 90) return 'bar-pass';
+  if (s > 90) return 'bar-warn';
+  return 'bar-fail';
+}
+
+function rutaLabel(ruta) {
+  const map = { match:'match ✓', gaps:'gaps detectados', over_qualification:'over-qualified', fuera_de_rubro:'fuera del rubro', error:'error' };
+  return map[ruta] || ruta;
+}
+
+function rutaBadgeClass(ruta) {
+  const map = { match:'match', gaps:'gaps', over_qualification:'over', fuera_de_rubro:'rubro', error:'error' };
+  return map[ruta] || 'error';
+}
+
+async function cargarPerfil() {
+  try {
+    const res  = await fetch(API + '/health');
+    const data = await res.json();
+    if (data.chroma === 'ok') {
+      const res2  = await fetch(API + '/profile_stats');
+      const stats = await res2.json();
+      document.getElementById('p-total-fuentes').textContent = stats.total_fuentes || '—';
+      document.getElementById('p-total-chunks').textContent  = stats.total_chunks  || '—';
+      const lista = document.getElementById('p-fuentes-lista');
+      lista.innerHTML = '';
+      (stats.fuentes || []).forEach(f => {
+        lista.innerHTML += `<li class="source-item">
+          <div>
+            <span class="source-name">${f.fuente}</span>
+            <span class="source-type">${f.tipo}</span>
+          </div>
+          <span class="chunk-n">${f.chunks} chunks</span>
+        </li>`;
+      });
+    }
+  } catch(e) {}
+
+  const historial = JSON.parse(localStorage.getItem('job_agent_historial') || '[]');
+  const el = document.getElementById('p-historial');
+  if (!historial.length) {
+    el.innerHTML = '<p style="color:var(--text-subtle);font-size:13px">sin análisis todavía</p>';
+    return;
+  }
+  el.innerHTML = historial.map(h => `
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(30,41,59,0.5)">
+      <div>
+        <span style="font-family:var(--font-mono);font-size:12px;color:var(--text-primary)">${h.empresa}</span>
+        <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-subtle);margin-left:6px">${h.rol}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-family:var(--font-mono);font-size:12px;color:${scoreColor(h.score)}">${h.score != null ? h.score : '—'}</span>
+        <span style="font-family:var(--font-mono);font-size:10px;color:var(--text-subtle)">${h.fecha}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function scoreColor(s) {
+  if (s == null) return 'var(--text-subtle)';
+  if (s >= 60 && s <= 90) return 'var(--accent-green)';
+  if (s > 90) return 'var(--accent-violet)';
+  return 'var(--accent-yellow)';
+}
+
+function copiarCarta() {
+  const carta = document.getElementById('r-carta').textContent;
+  navigator.clipboard.writeText(carta).then(() => {
+    const el = document.getElementById('copy-confirm');
+    el.style.display = 'inline-flex';
+    setTimeout(() => el.style.display = 'none', 2000);
+  });
+}
+
+// Cargar perfil al inicio
+cargarPerfil();
+</script>
+</body>
+</html>
