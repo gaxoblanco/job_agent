@@ -1,0 +1,27 @@
+# Credenciales — nunca al repositorio
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# ChromaDB — datos locales de desarrollo
+data/chroma/
+
+# Editor
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+
+# job_agent — datos del usuario
+data/cv/*.pdf
+data/cv/*.md
+data/cv/.ingest_state.json
+
+# job_agent — override de GPU (solo desarrollo)
+docker/docker-compose.override.yml

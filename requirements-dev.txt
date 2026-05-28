@@ -1,0 +1,22 @@
+# requirements-dev.txt
+# job_agent — dependencias de desarrollo, testing y evaluación
+# NO se instalan en producción — solo en desarrollo y CI
+# Última revisión: Mayo 2026
+#
+# Instalar dentro del contenedor:
+#   docker exec job-agent-api pip install -r requirements-dev.txt --break-system-packages
+#
+# DeepEval fue descartado por conflictos irresolubles con el stack:
+#   - deepeval <2.0: requiere langchain_community con langchain_core.tracers.langchain_v1 (eliminado en langchain-core 0.3.x)
+#   - deepeval 2.x: requiere pytest<8.0 pero usamos pytest 8.3.5
+#   - deepeval 3.x+: conflictos de anthropic version range con langchain-anthropic
+# Solución: evaluación LLM-as-a-judge implementada directamente con ollama Python SDK.
+# Misma lógica que GEval de deepeval, sin las dependencias conflictivas.
+
+# ── Evaluación nivel 2 — LLM-as-a-judge via ollama SDK ────────────────────────
+# El SDK oficial de Ollama es liviano y sin conflictos de dependencias
+ollama==0.4.4
+
+# ── Análisis y exploración ─────────────────────────────────────────────────────
+# Para explorar chunks de ChromaDB y armar el golden dataset
+pandas==2.2.3
