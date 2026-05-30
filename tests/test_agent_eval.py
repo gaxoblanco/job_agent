@@ -251,13 +251,144 @@ Sin experiencia documentada en: AWS, DynamoDB, Aurora, GraphQL, CI/CD, Route53.
 # FIXTURE — corre el agente una sola vez para todos los tests
 # ══════════════════════════════════════════════════════════════════════════════
 
-@pytest.fixture(scope="module")
+@pytest.fixture(scope="function")
 def resultado_crestegy():
     print("\n[eval] Corriendo agente con oferta CRESTEGY...")
     resultado = correr_agente(OFERTA_CRESTEGY)
     ev = resultado.get("evaluacion") or {}
     print(f"[eval] Score={ev.get('score')} Ruta={resultado.get('ruta')}")
     return resultado
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# FIXTURE — oferta desde archivo (data/oferta.md)
+# ══════════════════════════════════════════════════════════════════════════════
+
+OFERTA_FILE = ROOT_DIR / "data" / "oferta.md"
+
+@pytest.fixture(scope="function")
+def resultado_oferta_file():
+    """
+    Corre el agente con la oferta real de data/oferta.md.
+    Se skipea si el archivo no existe.
+    scope="function" — evita interferencia de mocks entre suites.
+    """
+    if not OFERTA_FILE.exists():
+        pytest.skip(f"data/oferta.md no encontrado — crear el archivo para activar estos tests")
+
+    texto = OFERTA_FILE.read_text(encoding="utf-8").strip()
+    if not texto:
+        pytest.skip("data/oferta.md está vacío")
+
+    print(f"\n[eval] Corriendo agente con oferta desde {OFERTA_FILE}...")
+    resultado = correr_agente(texto)
+    ev = resultado.get("evaluacion") or {}
+    print(f"[eval] Score={ev.get('score')} Ruta={resultado.get('ruta')}")
+    return resultado
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# TESTS DE CARTA — validan la carta generada con la oferta real
+# ══════════════════════════════════════════════════════════════════════════════
+
+class TestCartaOfertaReal:
+    """
+    Tests específicos para la carta generada con data/oferta.md.
+    Se skipean automáticamente si el archivo no existe.
+    Correr con: pytest tests/test_agent_eval.py::TestCartaOfertaReal -v -s
+    """
+
+    def test_carta_existe(self, resultado_oferta_file):
+        """La carta debe generarse cuando ruta='match'."""
+        ruta  = resultado_oferta_file.get("ruta")
+        carta = resultado_oferta_file.get("carta") or ""
+        if ruta != "match":
+            pytest.skip(f"Ruta fue '{ruta}' — carta no aplica para esta oferta")
+        assert len(carta) > 50, "Carta vacía o demasiado corta"
+
+    def test_carta_longitud_maxima(self, resultado_oferta_file):
+        """La carta debe tener máximo 250 palabras (objetivo: 200)."""
+        carta   = resultado_oferta_file.get("carta") or ""
+        if not carta:
+            pytest.skip("No hay carta")
+        palabras = len(carta.split())
+        print(f"\n[carta] {palabras} palabras")
+        assert palabras <= 250, (
+            f"Carta demasiado larga: {palabras} palabras. "
+            f"Máximo: 250 (objetivo: 200). "
+            f"\nCarta:\n{carta}"
+        )
+
+    def test_carta_sin_frases_genericas(self, resultado_oferta_file):
+        """La carta no debe tener frases corporativas genéricas."""
+        carta = (resultado_oferta_file.get("carta") or "").lower()
+        if not carta:
+            pytest.skip("No hay carta")
+
+        frases_prohibidas = [
+            "me emociona postularme",
+            "me complace postularme",
+            "querido/a equipo",
+            "querida equipo",
+            "espero con interés discutir",
+            "espero con ansias",
+            "me haría una excelente adición",
+            "estoy seguro de que mis habilidades",
+            "me siento atraído por",
+        ]
+        encontradas = [f for f in frases_prohibidas if f in carta]
+        assert not encontradas, (
+            f"Carta contiene frases genéricas: {encontradas}"
+        )
+
+    def test_carta_menciona_proyecto_real(self, resultado_oferta_file):
+        """La carta debe mencionar al menos un proyecto real del CV."""
+        carta = (resultado_oferta_file.get("carta") or "").lower()
+        if not carta:
+            pytest.skip("No hay carta")
+
+        proyectos_reales = [
+            "whatsapp", "booking", "lineup", "rag", "chatbot",
+            "interpretabilit", "spotify", "langchain", "langgraph",
+            "spacy", "chromadb",
+        ]
+        menciona = [p for p in proyectos_reales if p in carta]
+        assert menciona, (
+            f"La carta no menciona ningún proyecto real del CV. "
+            f"Proyectos esperados: {proyectos_reales[:5]}..."
+        )
+
+    def test_carta_no_inventa_experiencia(self, resultado_oferta_file):
+        """La carta no debe afirmar experiencia en tecnologías ausentes del CV."""
+        carta = (resultado_oferta_file.get("carta") or "").lower()
+        if not carta:
+            pytest.skip("No hay carta")
+
+        # Tecnologías que el candidato NO tiene
+        inventadas_posibles = [
+            "aws bedrock", "claude api", "dynamodb",
+            "experiencia en aws", "trabajé con aws",
+        ]
+        inventadas = [t for t in inventadas_posibles if t in carta]
+        assert not inventadas, (
+            f"La carta inventa experiencia en: {inventadas}"
+        )
+
+    def test_resumen_carta_oferta_real(self, resultado_oferta_file):
+        """Imprime un resumen de la carta generada. Siempre pasa."""
+        ev     = resultado_oferta_file.get("evaluacion") or {}
+        oferta = resultado_oferta_file.get("oferta") or {}
+        carta  = resultado_oferta_file.get("carta") or ""
+
+        print("\n" + "=" * 60)
+        print(f"CARTA — {oferta.get('empresa', '?')} / {oferta.get('rol', '?')}")
+        print("=" * 60)
+        print(f"Score   : {ev.get('score', '?')}/100")
+        print(f"Ruta    : {resultado_oferta_file.get('ruta', '?')}")
+        print(f"Palabras: {len(carta.split())}")
+        print("-" * 60)
+        print(carta)
+        print("=" * 60)
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -318,8 +449,12 @@ class TestCrestegyDeterministico:
         if resultado_crestegy.get("ruta") != "match":
             pytest.skip("Ruta no fue match — carta no aplica")
         carta = resultado_crestegy.get("carta") or ""
+        palabras = len(carta.split())
         assert len(carta) > 200, (
             f"Carta demasiado corta ({len(carta)} chars) o vacía."
+        )
+        assert palabras <= 200, (
+            f"Carta demasiado larga ({palabras} palabras). Máximo esperado: 150 palabras."
         )
 
     def test_carta_no_inventa_aws(self, resultado_crestegy):

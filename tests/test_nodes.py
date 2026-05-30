@@ -354,7 +354,7 @@ _OFERTA_MOCK = {
 class TestEvaluarMatch:
 
     def test_retorna_score_y_evaluacion(self):
-        with patch("app.nodes.evaluar_match.recuperar_chunks", return_value=_CHUNKS_MOCK), \
+        with patch("app.nodes.evaluar_match.recuperar_chunks", side_effect=lambda q: _CHUNKS_MOCK), \
              patch("app.nodes.evaluar_match._get_llm_evaluacion", return_value=_mock_llm(_EVALUACION_JSON_MATCH)):
             from app.nodes.evaluar_match import evaluar_match
             r = evaluar_match({"oferta": _OFERTA_MOCK})
@@ -365,14 +365,14 @@ class TestEvaluarMatch:
     def test_score_es_int(self):
         """El score debe ser int — aunque el LLM lo devuelva como float."""
         json_float = _EVALUACION_JSON_MATCH.replace('"score": 78', '"score": 78.5')
-        with patch("app.nodes.evaluar_match.recuperar_chunks", return_value=_CHUNKS_MOCK), \
+        with patch("app.nodes.evaluar_match.recuperar_chunks", side_effect=lambda q: _CHUNKS_MOCK), \
              patch("app.nodes.evaluar_match._get_llm_evaluacion", return_value=_mock_llm(json_float)):
             from app.nodes.evaluar_match import evaluar_match
             r = evaluar_match({"oferta": _OFERTA_MOCK})
         assert isinstance(r["evaluacion"]["score"], int)
 
     def test_fuera_de_rubro_se_propaga(self):
-        with patch("app.nodes.evaluar_match.recuperar_chunks", return_value=_CHUNKS_MOCK), \
+        with patch("app.nodes.evaluar_match.recuperar_chunks", side_effect=lambda q: _CHUNKS_MOCK), \
              patch("app.nodes.evaluar_match._get_llm_evaluacion", return_value=_mock_llm(_EVALUACION_JSON_FUERA)):
             from app.nodes.evaluar_match import evaluar_match
             r = evaluar_match({"oferta": _OFERTA_MOCK})
@@ -386,7 +386,7 @@ class TestEvaluarMatch:
         assert r.get("error_nodo") == "evaluar_match"
 
     def test_chroma_sin_chunks_retorna_error(self):
-        with patch("app.nodes.evaluar_match.recuperar_chunks", return_value=[]):
+        with patch("app.nodes.evaluar_match.recuperar_chunks", side_effect=lambda q: []):
             from app.nodes.evaluar_match import evaluar_match
             r = evaluar_match({"oferta": _OFERTA_MOCK})
         assert r.get("ruta") == "error"
@@ -399,7 +399,7 @@ class TestEvaluarMatch:
 
     def test_llm_sin_score_numerico_retorna_error(self):
         json_score_malo = _EVALUACION_JSON_MATCH.replace('"score": 78', '"score": "alto"')
-        with patch("app.nodes.evaluar_match.recuperar_chunks", return_value=_CHUNKS_MOCK), \
+        with patch("app.nodes.evaluar_match.recuperar_chunks", side_effect=lambda q: _CHUNKS_MOCK), \
              patch("app.nodes.evaluar_match._get_llm_evaluacion", return_value=_mock_llm(json_score_malo)):
             from app.nodes.evaluar_match import evaluar_match
             r = evaluar_match({"oferta": _OFERTA_MOCK})
@@ -411,7 +411,7 @@ class TestEvaluarMatch:
           "score": 70, "fuera_de_rubro": false,
           "razon_fuera_de_rubro": null, "justificacion": "ok"
         }'''
-        with patch("app.nodes.evaluar_match.recuperar_chunks", return_value=_CHUNKS_MOCK), \
+        with patch("app.nodes.evaluar_match.recuperar_chunks", side_effect=lambda q: _CHUNKS_MOCK), \
              patch("app.nodes.evaluar_match._get_llm_evaluacion", return_value=_mock_llm(json_sin_listas)):
             from app.nodes.evaluar_match import evaluar_match
             r = evaluar_match({"oferta": _OFERTA_MOCK})
