@@ -51,8 +51,9 @@ class AgentState(TypedDict):
     #   "fuera_de_rubro"      : bool,
     #   "razon_fuera_de_rubro": str | None,
     #   "justificacion"       : str,
-    #   "matches"             : list,
-    #   "gaps"                : list,
+    #   "matches"             : list,   # skills al nivel exacto requerido
+    #   "matches_parciales"   : list,   # skills presentes pero a menor nivel
+    #   "gaps"                : list,   # skills ausentes o muy por debajo del nivel
     #   "excesos"             : list
     # }
 
@@ -78,7 +79,8 @@ class AgentState(TypedDict):
     # ── OUTPUTS POR RUTA ──────────────────────────────────────────────────────
     # Solo uno de los cuatro se setea según la ruta tomada.
 
-    carta          : Optional[str]   # ruta "match"
+    carta          : Optional[str]   # ruta "match" — texto plano (CLI, copiar/pegar)
+    carta_html     : Optional[str]   # ruta "match" — carta + firma HTML (dashboard)
     gaps_analisis  : Optional[dict]  # ruta "gaps"
     over_analisis  : Optional[dict]  # ruta "over_qualification"
     rubro_analisis : Optional[dict]  # ruta "fuera_de_rubro"
