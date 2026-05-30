@@ -463,17 +463,27 @@ button { border: none; background: none; font: inherit; color: inherit; cursor: 
       </div>
 
       <!-- MATCHES / GAPS / EXCESOS -->
-      <div class="three-col" id="r-tags-section">
+      <div class="two-col" style="margin-bottom:1rem">
         <div class="card">
           <div class="card__title" style="color:var(--accent-green)">matches</div>
+          <div style="font-family:var(--font-mono);font-size:10px;color:var(--text-subtle);margin-bottom:8px">al nivel requerido</div>
           <div class="tag-list" id="r-matches"></div>
         </div>
         <div class="card">
           <div class="card__title" style="color:var(--accent-yellow)">gaps</div>
+          <div style="font-family:var(--font-mono);font-size:10px;color:var(--text-subtle);margin-bottom:8px">ausente o nivel insuficiente</div>
           <div class="tag-list" id="r-gaps"></div>
+        </div>
+      </div>
+      <div class="two-col" style="margin-bottom:1rem">
+        <div class="card">
+          <div class="card__title" style="color:var(--accent-violet)">matches parciales</div>
+          <div style="font-family:var(--font-mono);font-size:10px;color:var(--text-subtle);margin-bottom:8px">presente pero a menor nivel</div>
+          <div class="tag-list" id="r-matches-parciales"></div>
         </div>
         <div class="card">
           <div class="card__title" style="color:var(--accent-violet)">excesos</div>
+          <div style="font-family:var(--font-mono);font-size:10px;color:var(--text-subtle);margin-bottom:8px">supera el nivel del puesto</div>
           <div class="tag-list" id="r-excesos"></div>
         </div>
       </div>
@@ -514,7 +524,10 @@ button { border: none; background: none; font: inherit; color: inherit; cursor: 
         <div class="carta-content" id="r-carta"></div>
         <div class="carta-actions">
           <button class="btn-copy" onclick="copiarCarta()">
-            <i class="ti ti-copy" aria-hidden="true"></i> copiar carta
+            <i class="ti ti-copy" aria-hidden="true"></i> copiar texto
+          </button>
+          <button class="btn-copy" onclick="copiarCartaHTML()">
+            <i class="ti ti-code" aria-hidden="true"></i> copiar HTML
           </button>
           <span id="copy-confirm" style="font-family:var(--font-mono);font-size:12px;color:var(--accent-green);display:none">
             <i class="ti ti-check" aria-hidden="true"></i> copiada
@@ -599,42 +612,69 @@ button { border: none; background: none; font: inherit; color: inherit; cursor: 
   <!-- ── PERFIL ──────────────────────────────────── -->
   <section class="pane" id="pane-perfil" role="tabpanel">
 
-    <div class="metrics-row">
-      <div class="metric">
-        <div class="metric__label">fuentes ingestadas</div>
-        <div class="metric__value pass" id="p-total-fuentes">—</div>
-        <div class="metric__hint">CV + GitHub + HF</div>
-      </div>
-      <div class="metric">
-        <div class="metric__label">chunks totales</div>
-        <div class="metric__value" id="p-total-chunks">—</div>
-        <div class="metric__hint">colección job_agent_cv</div>
-      </div>
-      <div class="metric">
-        <div class="metric__label">retrieval</div>
-        <div class="metric__value pass">MMR</div>
-        <div class="metric__hint">k=6 · fetch_k=20 · λ=0.7</div>
-      </div>
-      <div class="metric">
-        <div class="metric__label">embeddings</div>
-        <div class="metric__value pass" style="font-size:14px;padding-top:6px">nomic</div>
-        <div class="metric__hint">nomic-embed-text · Ollama</div>
-      </div>
+    <!-- Sin análisis todavía -->
+    <div id="perfil-vacio" style="text-align:center;padding:4rem 1rem;display:none">
+      <i class="ti ti-file-search" style="font-size:40px;color:var(--text-subtle)" aria-hidden="true"></i>
+      <p style="font-family:var(--font-mono);font-size:13px;color:var(--text-subtle);margin-top:1rem">
+        analizá una oferta primero para ver el desglose acá
+      </p>
     </div>
 
-    <div class="two-col">
-      <div class="card">
-        <div class="card__title">fuentes de conocimiento</div>
-        <ul class="source-list" id="p-fuentes-lista">
-          <li style="color:var(--text-subtle);font-size:13px;padding:8px 0">cargando desde ChromaDB...</li>
-        </ul>
+    <!-- Desglose de la última oferta analizada -->
+    <div id="perfil-contenido">
+
+      <!-- Header de la oferta -->
+      <div class="card" style="margin-bottom:1rem" id="p-oferta-header">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+          <div>
+            <div style="font-size:18px;font-weight:600;color:var(--text-primary);letter-spacing:-0.02em" id="p-empresa">—</div>
+            <div style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted);margin-top:3px" id="p-rol">—</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap" id="p-meta-chips"></div>
+        </div>
+        <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--text-muted);line-height:1.7" id="p-descripcion"></div>
       </div>
-      <div class="card">
-        <div class="card__title">análisis recientes</div>
-        <div id="p-historial">
-          <p style="color:var(--text-subtle);font-size:13px">sin análisis todavía</p>
+
+      <div class="two-col">
+
+        <!-- Qué esperan -->
+        <div class="card">
+          <div class="card__title">qué esperan</div>
+
+          <div style="margin-bottom:14px">
+            <div style="font-family:var(--font-mono);font-size:11px;color:var(--accent-yellow);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">stack requerido</div>
+            <div class="tag-list" id="p-stack-req"></div>
+          </div>
+
+          <div style="margin-bottom:14px">
+            <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-subtle);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">stack deseable</div>
+            <div class="tag-list" id="p-stack-des"></div>
+          </div>
+
+          <div>
+            <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-subtle);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">requisitos</div>
+            <div id="p-requisitos"></div>
+          </div>
+        </div>
+
+        <!-- Qué ofrecen + historial -->
+        <div style="display:flex;flex-direction:column;gap:1rem">
+
+          <div class="card">
+            <div class="card__title">qué ofrecen</div>
+            <div id="p-beneficios"></div>
+          </div>
+
+          <div class="card">
+            <div class="card__title">análisis recientes</div>
+            <div id="p-historial">
+              <p style="color:var(--text-subtle);font-size:13px">sin análisis todavía</p>
+            </div>
+          </div>
+
         </div>
       </div>
+
     </div>
 
   </section>
@@ -926,6 +966,7 @@ function guardarHistorial(historial, data) {
     rol     : oferta.rol || '—',
     score   : data.score,
     ruta    : data.ruta,
+    oferta  : oferta,   // oferta completa para la sección perfil
   };
   historial.unshift(item);
   if (historial.length > 10) historial.pop();
@@ -969,9 +1010,10 @@ function renderResultado(data) {
   if (oferta.beneficios && oferta.beneficios.length) oferta.beneficios.slice(0,3).forEach(b => chips.innerHTML += chip(b));
 
   // Tags
-  renderTags('r-matches', evaluacion.matches || [], 'match');
-  renderTags('r-gaps',    evaluacion.gaps    || [], 'gap');
-  renderTags('r-excesos', evaluacion.excesos || [], 'excess');
+  renderTags('r-matches',           evaluacion.matches           || [], 'match');
+  renderTags('r-matches-parciales', evaluacion.matches_parciales || [], 'gap');
+  renderTags('r-gaps',              evaluacion.gaps              || [], 'gap');
+  renderTags('r-excesos',           evaluacion.excesos           || [], 'excess');
 
   // Stack
   renderTags('r-stack-req', oferta.stack_requerido || [], 'match');
@@ -1001,7 +1043,13 @@ function renderResultado(data) {
     }
     if (data.carta) {
       document.getElementById('r-carta-section').style.display = 'block';
-      document.getElementById('r-carta').textContent = data.carta;
+      const cartaEl = document.getElementById('r-carta');
+      if (data.carta_html) {
+        cartaEl.innerHTML = data.carta_html;
+        cartaEl.style.whiteSpace = 'normal';
+      } else {
+        cartaEl.textContent = data.carta;
+      }
     }
   }
 
@@ -1085,37 +1133,27 @@ function rutaBadgeClass(ruta) {
   return map[ruta] || 'error';
 }
 
-async function cargarPerfil() {
-  try {
-    const res  = await fetch(API + '/health');
-    const data = await res.json();
-    if (data.chroma === 'ok') {
-      const res2  = await fetch(API + '/profile_stats');
-      const stats = await res2.json();
-      document.getElementById('p-total-fuentes').textContent = stats.total_fuentes || '—';
-      document.getElementById('p-total-chunks').textContent  = stats.total_chunks  || '—';
-      const lista = document.getElementById('p-fuentes-lista');
-      lista.innerHTML = '';
-      (stats.fuentes || []).forEach(f => {
-        lista.innerHTML += `<li class="source-item">
-          <div>
-            <span class="source-name">${f.fuente}</span>
-            <span class="source-type">${f.tipo}</span>
-          </div>
-          <span class="chunk-n">${f.chunks} chunks</span>
-        </li>`;
-      });
-    }
-  } catch(e) {}
-
+function cargarPerfil() {
   const historial = JSON.parse(localStorage.getItem('job_agent_historial') || '[]');
-  const el = document.getElementById('p-historial');
+
+  // Historial
+  const elHist = document.getElementById('p-historial');
   if (!historial.length) {
-    el.innerHTML = '<p style="color:var(--text-subtle);font-size:13px">sin análisis todavía</p>';
+    elHist.innerHTML = '<p style="color:var(--text-subtle);font-size:13px">sin análisis todavía</p>';
+    document.getElementById('perfil-vacio').style.display = 'block';
+    document.getElementById('perfil-contenido').style.display = 'none';
     return;
   }
-  el.innerHTML = historial.map(h => `
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(30,41,59,0.5)">
+
+  document.getElementById('perfil-vacio').style.display = 'none';
+  document.getElementById('perfil-contenido').style.display = 'block';
+
+  elHist.innerHTML = historial.map((h, i) => `
+    <div onclick="verOfertaHistorial(${i})"
+         style="display:flex;align-items:center;justify-content:space-between;
+                padding:8px 0;border-bottom:1px solid rgba(30,41,59,0.5);
+                cursor:pointer;transition:opacity 0.15s"
+         onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">
       <div>
         <span style="font-family:var(--font-mono);font-size:12px;color:var(--text-primary)">${h.empresa}</span>
         <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-subtle);margin-left:6px">${h.rol}</span>
@@ -1126,6 +1164,69 @@ async function cargarPerfil() {
       </div>
     </div>
   `).join('');
+
+  // Mostrar la última oferta por defecto
+  const ultima = historial[0];
+  if (ultima && ultima.oferta) renderPerfilOferta(ultima.oferta);
+}
+
+function verOfertaHistorial(idx) {
+  const historial = JSON.parse(localStorage.getItem('job_agent_historial') || '[]');
+  const item = historial[idx];
+  if (item && item.oferta) renderPerfilOferta(item.oferta);
+}
+
+function renderPerfilOferta(oferta) {
+  // Header
+  document.getElementById('p-empresa').textContent  = oferta.empresa || '—';
+  document.getElementById('p-rol').textContent       = (oferta.nivel ? oferta.nivel + ' · ' : '') + (oferta.rol || '—');
+  document.getElementById('p-descripcion').textContent = oferta.descripcion || '';
+
+  // Meta chips
+  const chips = document.getElementById('p-meta-chips');
+  chips.innerHTML = '';
+  const meta = [oferta.modalidad, oferta.idioma, oferta.sector].filter(Boolean);
+  meta.forEach(m => {
+    chips.innerHTML += `<span style="font-family:var(--font-mono);font-size:11px;
+      padding:3px 10px;border-radius:var(--radius-pill);
+      border:1px solid var(--border);color:var(--text-subtle)">${m}</span>`;
+  });
+
+  // Stack requerido
+  const reqEl = document.getElementById('p-stack-req');
+  const req   = oferta.stack_requerido || [];
+  reqEl.innerHTML = req.length
+    ? req.map(s => `<span class="tag tag-match">${s}</span>`).join('')
+    : `<span style="font-family:var(--font-mono);font-size:11px;color:var(--text-subtle)">—</span>`;
+
+  // Stack deseable
+  const desEl = document.getElementById('p-stack-des');
+  const des   = oferta.stack_deseable || [];
+  desEl.innerHTML = des.length
+    ? des.map(s => `<span class="tag tag-gap">${s}</span>`).join('')
+    : `<span style="font-family:var(--font-mono);font-size:11px;color:var(--text-subtle)">—</span>`;
+
+  // Requisitos
+  const reqTextoEl = document.getElementById('p-requisitos');
+  const reqs       = oferta.requisitos || [];
+  reqTextoEl.innerHTML = reqs.length
+    ? reqs.map(r => `<div style="font-size:13px;color:var(--text-muted);
+        padding:5px 0;border-bottom:1px solid rgba(30,41,59,0.4);
+        display:flex;align-items:flex-start;gap:8px">
+        <i class="ti ti-point-filled" style="color:var(--text-subtle);flex-shrink:0;margin-top:3px" aria-hidden="true"></i>
+        <span>${r}</span></div>`).join('')
+    : `<span style="font-family:var(--font-mono);font-size:11px;color:var(--text-subtle)">—</span>`;
+
+  // Beneficios
+  const benEl = document.getElementById('p-beneficios');
+  const bens  = oferta.beneficios || [];
+  benEl.innerHTML = bens.length
+    ? bens.map(b => `<div style="font-size:13px;color:var(--text-muted);
+        padding:5px 0;border-bottom:1px solid rgba(30,41,59,0.4);
+        display:flex;align-items:flex-start;gap:8px">
+        <i class="ti ti-circle-check" style="color:var(--accent-green);flex-shrink:0;margin-top:3px" aria-hidden="true"></i>
+        <span>${b}</span></div>`).join('')
+    : `<span style="font-family:var(--font-mono);font-size:11px;color:var(--text-subtle)">no especificados</span>`;
 }
 
 function scoreColor(s) {
@@ -1135,9 +1236,26 @@ function scoreColor(s) {
   return 'var(--accent-yellow)';
 }
 
+function copiarCartaHTML() {
+  const cartaEl = document.getElementById('r-carta');
+  const html = cartaEl.innerHTML;
+  const blob = new Blob([html], { type: 'text/html' });
+  const data = new ClipboardItem({ 'text/html': blob });
+  navigator.clipboard.write([data]).then(() => {
+    const el = document.getElementById('copy-confirm');
+    el.textContent = '✓ HTML copiado';
+    el.style.display = 'inline-flex';
+    setTimeout(() => { el.style.display = 'none'; el.innerHTML = '<i class="ti ti-check" aria-hidden="true"></i> copiada'; }, 2000);
+  }).catch(() => {
+    const cartaEl = document.getElementById('r-carta');
+    navigator.clipboard.writeText(cartaEl.innerHTML);
+  });
+}
+
 function copiarCarta() {
-  const carta = document.getElementById('r-carta').textContent;
-  navigator.clipboard.writeText(carta).then(() => {
+  const cartaEl = document.getElementById('r-carta');
+  const texto = cartaEl.innerText || cartaEl.textContent;
+  navigator.clipboard.writeText(texto).then(() => {
     const el = document.getElementById('copy-confirm');
     el.style.display = 'inline-flex';
     setTimeout(() => el.style.display = 'none', 2000);
