@@ -50,6 +50,7 @@ GITHUB_MAX_REPOS = int(os.getenv("GITHUB_MAX_REPOS", "10"))
 
 # ── HuggingFace profile (opcional) ───────────────────────────────────────────
 
+HF_TOKEN = os.getenv("HF_TOKEN") or os.getenv("HF_API_TOKEN")
 HF_USERNAME = os.getenv("HF_USERNAME")
 
 # ── Web search ────────────────────────────────────────────────────────────────
@@ -57,10 +58,21 @@ HF_USERNAME = os.getenv("HF_USERNAME")
 TAVILY_API_KEY = os.getenv("TAVILY_API_KEY")
 
 # ── RAG — retrieval ───────────────────────────────────────────────────────────
+# k=10: más chunks por query → mejor cobertura del perfil
+# fetch_k=40: pool más grande para MMR → más diversidad
+# lambda=0.7: balance relevancia/diversidad
 
-RETRIEVAL_K        = int(os.getenv("RETRIEVAL_K", "6"))
-RETRIEVAL_FETCH_K  = int(os.getenv("RETRIEVAL_FETCH_K", "20"))
+RETRIEVAL_K        = int(os.getenv("RETRIEVAL_K", "10"))
+RETRIEVAL_FETCH_K  = int(os.getenv("RETRIEVAL_FETCH_K", "40"))
 RETRIEVAL_LAMBDA   = float(os.getenv("RETRIEVAL_LAMBDA", "0.7"))
+
+# ── Ingesta — chunking ────────────────────────────────────────────────────────
+# Chunks más pequeños = más granularidad = mejor retrieval por skill específica
+# chunk_size=200: captura bien bullets individuales del CV
+# overlap=30:     mantiene contexto entre chunks contiguos
+
+INGEST_CHUNK_SIZE    = int(os.getenv("INGEST_CHUNK_SIZE", "200"))
+INGEST_CHUNK_OVERLAP = int(os.getenv("INGEST_CHUNK_OVERLAP", "30"))
 
 
 # ── Factory del LLM ───────────────────────────────────────────────────────────
@@ -68,8 +80,6 @@ RETRIEVAL_LAMBDA   = float(os.getenv("RETRIEVAL_LAMBDA", "0.7"))
 def get_llm():
     """
     Retorna el LLM según MODEL_PROVIDER.
-    Se llama una vez al arrancar la API — el resultado se cachea en main.py.
-
     Providers:
         "ollama"       → ChatOllama local (desarrollo con GPU)
         "huggingface"  → HuggingFaceEndpoint via Inference API (producción, Raspberry Pi)
@@ -83,9 +93,6 @@ def get_llm():
         )
 
     if MODEL_PROVIDER == "huggingface":
-        # Reutilizamos el mismo patrón del rag_bot: InferenceClient directo
-        # para evitar que langchain-huggingface descargue el tokenizador del modelo.
-        # Ver docs/ARQUITECTURA.md historial de decisiones.
         from langchain_core.language_models.llms import LLM
         from huggingface_hub import InferenceClient
         from typing import Optional, List
@@ -103,8 +110,8 @@ def get_llm():
             def _call(self, prompt: str, stop: Optional[List[str]] = None, **kwargs) -> str:
                 client = InferenceClient(api_key=self.token)
                 response = client.chat.completions.create(
-                    model    = self.model,
-                    messages = [{"role": "user", "content": prompt}],
+                    model      = self.model,
+                    messages   = [{"role": "user", "content": prompt}],
                     max_tokens = 1500,
                 )
                 return response.choices[0].message.content
@@ -115,10 +122,7 @@ def get_llm():
 
 
 def get_embeddings():
-    """
-    Retorna el modelo de embeddings (siempre Ollama, sin importar el entorno).
-    Se llama una vez al arrancar la API.
-    """
+    """Retorna el modelo de embeddings (siempre Ollama)."""
     from langchain_ollama import OllamaEmbeddings
     return OllamaEmbeddings(
         model    = EMBED_MODEL,

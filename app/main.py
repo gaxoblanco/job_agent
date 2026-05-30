@@ -73,6 +73,7 @@ class AnalyzeResponse(BaseModel):
     oferta         : dict | None = None
     evaluacion     : dict | None = None
     carta          : str | None = None
+    carta_html     : str | None = None
     gaps_analisis  : dict | None = None
     over_analisis  : dict | None = None
     rubro_analisis : dict | None = None
@@ -122,6 +123,7 @@ async def analyze(request: AnalyzeRequest):
         oferta         = oferta,
         evaluacion     = evaluacion,
         carta          = resultado.get("carta"),
+        carta_html     = resultado.get("carta_html"),
         gaps_analisis  = resultado.get("gaps_analisis"),
         over_analisis  = resultado.get("over_analisis"),
         rubro_analisis = resultado.get("rubro_analisis"),
