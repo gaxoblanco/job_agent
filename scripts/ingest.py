@@ -18,8 +18,10 @@
 
 import sys
 import json
+import re
 import hashlib
 import argparse
+from datetime import date
 from pathlib import Path
 
 import chromadb
@@ -49,8 +51,10 @@ STATE_FILE = CV_DIR / ".ingest_state.json"
 # ── Parámetros de chunking ────────────────────────────────────────────────────
 # CV: chunks pequeños para mayor precisión en matching. Ver docs/FUENTES.md.
 
-CV_CHUNK_SIZE    = 400
-CV_CHUNK_OVERLAP = 40
+# Chunk sizes desde config — ajustables via .env sin rebuild
+from app.config import INGEST_CHUNK_SIZE, INGEST_CHUNK_OVERLAP
+CV_CHUNK_SIZE    = INGEST_CHUNK_SIZE
+CV_CHUNK_OVERLAP = INGEST_CHUNK_OVERLAP
 
 # GitHub/HF: usualmente un solo chunk por item (descripciones cortas)
 PROFILE_CHUNK_SIZE    = 500
@@ -238,17 +242,98 @@ def procesar_cv(path: Path) -> list[dict]:
     return chunks
 
 
+def calcular_experiencia(chunks: list[dict]) -> str | None:
+    """
+    Extrae fechas del texto del CV y calcula años de experiencia.
+    Retorna un string con el resumen o None si no puede calcularlo.
+    """
+    texto = " ".join(c["texto"] for c in chunks)
+
+    meses = {
+        "jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
+        "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12,
+        "ene": 1, "abr": 4, "ago": 8, "dic": 12,
+    }
+
+    patron_año_mes = re.compile(
+        r"(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|ene|abr|ago|dic)"
+        r"[a-z]*\.?\s+(20[12][0-9])",
+        re.IGNORECASE
+    )
+    patron_año = re.compile(r"\b(20[12][0-9])\b")
+
+    fechas = []
+
+    for m in patron_año_mes.finditer(texto):
+        mes_str = m.group(1)[:3].lower()
+        año     = int(m.group(2))
+        mes     = meses.get(mes_str, 1)
+        fechas.append(date(año, mes, 1))
+
+    if not fechas:
+        for m in patron_año.finditer(texto):
+            año = int(m.group(1))
+            if 2015 <= año <= date.today().year:
+                fechas.append(date(año, 1, 1))
+
+    if not fechas:
+        return None
+
+    fecha_inicio = min(fechas)
+    fecha_hoy    = date.today()
+    total_dias   = (fecha_hoy - fecha_inicio).days
+    años         = total_dias // 365
+    meses_r      = (total_dias % 365) // 30
+
+    if años >= 1:
+        exp_str = f"{años} año{'s' if años > 1 else ''}"
+        if meses_r >= 3:
+            exp_str += f" y {meses_r} meses"
+    else:
+        exp_str = f"{meses_r} meses"
+
+    mes_inicio = fecha_inicio.strftime("%B %Y")
+    mes_hoy    = fecha_hoy.strftime("%B %Y")
+
+    return (
+        f"Gaston Blanco tiene aproximadamente {exp_str} de experiencia profesional documentada "
+        f"(desde {mes_inicio} hasta {mes_hoy}). "
+        f"Proyectos activos en produccion: Personal RAG Chatbot (Mayo 2026), "
+        f"WhatsApp Booking Bot (Noviembre 2025 - presente). "
+        f"Experiencia laboral formal: Front-end Developer en That Day in London (Sep 2022 - Nov 2023)."
+    )
+
+
 def ingestar_cv(
     path       : Path,
     collection : chromadb.Collection,
     embeddings : OllamaEmbeddings,
 ) -> None:
     borrar_chunks(collection, path.stem)
+    borrar_chunks(collection, "resumen_experiencia")
+
     chunks = procesar_cv(path)
     if not chunks:
         return
     upsert_chunks(chunks, collection, embeddings)
     print(f"[ok]  {path.name} → {len(chunks)} chunks")
+
+    # Agregar chunk especial con resumen de experiencia calculado dinámicamente
+    resumen = calcular_experiencia(chunks)
+    if resumen:
+        chunk_exp = [{
+            "id"      : "cv_resumen_experiencia",
+            "texto"   : resumen,
+            "metadata": {
+                "tipo"   : "cv",
+                "fuente" : "resumen_experiencia",
+                "formato": "calculado",
+                "pagina" : 0,   # ChromaDB no acepta None — usar 0 para calculado
+                "chunk"  : 0,
+            },
+        }]
+        upsert_chunks(chunk_exp, collection, embeddings)
+        print(f"[ok]  resumen_experiencia → {resumen[:80]}...")
 
 
 # ── Fuente 2 — GitHub ─────────────────────────────────────────────────────────
